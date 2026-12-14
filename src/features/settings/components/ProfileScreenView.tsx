@@ -4,6 +4,7 @@ import { Avatar, List, Snackbar, Text, useTheme } from 'react-native-paper';
 
 import { AppButton, Screen } from '@/components';
 import { env } from '@/config/env';
+import { ChangePasswordForm } from '@/features/settings/components/ChangePasswordForm';
 import { radii, spacing, uiIcons } from '@/theme';
 import type { SupportedCurrency } from '@/types/currency';
 import { getErrorMessage } from '@/utils/errors';
@@ -25,7 +26,9 @@ export function ProfileScreenView({
 }: ProfileScreenViewProps) {
   const theme = useTheme();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const initials = displayName.trim().charAt(0).toUpperCase() || 'M';
 
   const handleSignOut = async () => {
@@ -75,6 +78,33 @@ export function ProfileScreenView({
         />
       </List.Section>
 
+      {isAuthenticated && email ? (
+        <List.Section>
+          <List.Subheader>Security</List.Subheader>
+          {!showChangePassword ? (
+            <List.Item
+              title="Change password"
+              description="Update your password while signed in"
+              left={(props) => <List.Icon {...props} icon="lock-reset" />}
+              right={(props) => <List.Icon {...props} icon="chevron-right" />}
+              onPress={() => setShowChangePassword(true)}
+              style={[styles.item, { backgroundColor: theme.colors.elevation.level1 }]}
+              accessibilityRole="button"
+              accessibilityLabel="Change password"
+            />
+          ) : (
+            <ChangePasswordForm
+              email={email}
+              onSuccess={() => {
+                setShowChangePassword(false);
+                setSuccessMessage('Password updated successfully.');
+              }}
+              onCancel={() => setShowChangePassword(false)}
+            />
+          )}
+        </List.Section>
+      ) : null}
+
       <List.Section>
         <List.Subheader>About</List.Subheader>
         <List.Item
@@ -112,6 +142,13 @@ export function ProfileScreenView({
         duration={4000}
       >
         {errorMessage}
+      </Snackbar>
+      <Snackbar
+        visible={Boolean(successMessage)}
+        onDismiss={() => setSuccessMessage(null)}
+        duration={3500}
+      >
+        {successMessage}
       </Snackbar>
     </Screen>
   );

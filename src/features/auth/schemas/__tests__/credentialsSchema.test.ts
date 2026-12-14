@@ -18,4 +18,13 @@ describe('credentialsSchema', () => {
 
     expect(result.success).toBe(false);
   });
+
+  it('rejects short passwords', () => {
+    const result = credentialsSchema.safeParse({
+      email: 'user@example.com',
+      password: 'short',
+    });
+
+    expect(result.success).toBe(false);
+  });
 });

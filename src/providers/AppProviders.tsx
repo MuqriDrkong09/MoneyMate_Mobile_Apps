@@ -6,16 +6,26 @@ import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createAppQueryClient } from '@/config/queryClient';
-import { useAuthStore } from '@/features/auth';
+import { useAuthDeepLink, useAuthStore } from '@/features/auth';
 import { darkTheme, lightTheme } from '@/theme';
 
 interface AppProvidersProps {
   children: ReactNode;
 }
 
+function AuthBootstrap({ children }: { children: ReactNode }) {
+  const initializeAuth = useAuthStore((state) => state.initialize);
+  useAuthDeepLink();
+
+  useEffect(() => {
+    void initializeAuth();
+  }, [initializeAuth]);
+
+  return children;
+}
+
 export function AppProviders({ children }: AppProvidersProps) {
   const colorScheme = useColorScheme();
-  const initializeAuth = useAuthStore((state) => state.initialize);
   const [queryClient] = useState(() => createAppQueryClient());
 
   const paperTheme = useMemo(
@@ -23,15 +33,13 @@ export function AppProviders({ children }: AppProvidersProps) {
     [colorScheme],
   );
 
-  useEffect(() => {
-    void initializeAuth();
-  }, [initializeAuth]);
-
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <PaperProvider theme={paperTheme}>{children}</PaperProvider>
+          <PaperProvider theme={paperTheme}>
+            <AuthBootstrap>{children}</AuthBootstrap>
+          </PaperProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

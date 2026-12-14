@@ -1,24 +1,27 @@
 import { Redirect } from 'expo-router';
 
 import { LoadingState } from '@/components/common';
-import { AUTH_REDIRECT } from '@/constants/app';
-import { useAuth } from '@/features/auth';
 import { env } from '@/config/env';
+import { resolveIndexRedirect, useAuth } from '@/features/auth';
 
 export default function IndexScreen() {
-  const { isAuthenticated, isInitialized, isLoading } = useAuth();
+  const { isAuthenticated, isInitialized, isLoading, isPasswordRecovery } = useAuth();
 
-  if (!isInitialized || isLoading) {
+  const decision = resolveIndexRedirect({
+    isInitialized,
+    isLoading,
+    isAuthenticated,
+    isSupabaseConfigured: env.isSupabaseConfigured,
+    isPasswordRecovery,
+  });
+
+  if (decision.type === 'loading') {
     return <LoadingState message="Starting MoneyMate…" />;
   }
 
-  if (!env.isSupabaseConfigured) {
-    return <Redirect href={AUTH_REDIRECT.signedIn} />;
+  if (decision.type === 'redirect') {
+    return <Redirect href={decision.href} />;
   }
 
-  if (isAuthenticated) {
-    return <Redirect href={AUTH_REDIRECT.signedIn} />;
-  }
-
-  return <Redirect href={AUTH_REDIRECT.signedOut} />;
+  return <LoadingState message="Starting MoneyMate…" />;
 }
