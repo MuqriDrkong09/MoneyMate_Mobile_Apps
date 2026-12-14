@@ -1,2 +1,1 @@
-/** Dashboard feature public API. Route screens stay in app/(tabs). */
-export {};
+export { HomeScreenView } from '@/features/dashboard/components/HomeScreenView';

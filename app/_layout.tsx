@@ -8,7 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme as useSystemColorScheme } from 'react-native';
 
-import { AppProviders } from '@/app/providers';
+import { AppProviders } from '@/providers';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 export { ErrorBoundary } from 'expo-router';

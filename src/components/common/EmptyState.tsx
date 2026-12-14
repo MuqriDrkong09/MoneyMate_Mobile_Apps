@@ -1,20 +1,36 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
-import { Button, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 
-import { spacing } from '@/constants/spacing';
+import { AppButton } from '@/components/buttons';
+import { iconSizes, radii, spacing, uiIcons, type MaterialIconName } from '@/theme';
 
 interface EmptyStateProps {
   title: string;
   description?: string;
+  icon?: MaterialIconName;
   actionLabel?: string;
   onActionPress?: () => void;
 }
 
-export function EmptyState({ title, description, actionLabel, onActionPress }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  icon = uiIcons.empty,
+  actionLabel,
+  onActionPress,
+}: EmptyStateProps) {
   const theme = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={styles.container}>
+      <View style={[styles.iconWrap, { backgroundColor: theme.colors.secondaryContainer }]}>
+        <MaterialCommunityIcons
+          name={icon}
+          size={iconSizes.xxl}
+          color={theme.colors.onSecondaryContainer}
+        />
+      </View>
       <Text variant="titleMedium" style={styles.title}>
         {title}
       </Text>
@@ -27,9 +43,12 @@ export function EmptyState({ title, description, actionLabel, onActionPress }: E
         </Text>
       ) : null}
       {actionLabel && onActionPress ? (
-        <Button mode="contained" onPress={onActionPress} style={styles.action}>
-          {actionLabel}
-        </Button>
+        <AppButton
+          label={actionLabel}
+          variant="primary"
+          onPress={onActionPress}
+          style={styles.action}
+        />
       ) : null}
     </View>
   );
@@ -37,14 +56,22 @@ export function EmptyState({ title, description, actionLabel, onActionPress }: E
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.xxxl,
+  },
+  iconWrap: {
+    width: 80,
+    height: 80,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xl,
   },
   title: {
     textAlign: 'center',
-    fontWeight: '600',
   },
   description: {
     marginTop: spacing.sm,

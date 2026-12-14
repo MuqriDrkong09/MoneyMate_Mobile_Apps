@@ -44,24 +44,32 @@ Route groups:
 - `(auth)` — sign-in / sign-up
 - `(tabs)` — authenticated main app
 
-### `src/app/`
+### `src/providers/`
 
 App-level composition that is **not** a route:
 
 - providers (`AppProviders`)
-- future navigation helpers / bootstrap utilities
+- future bootstrap utilities
 
-> Note: Expo Router cannot live inside `src/app/` without extra config, so routes stay at `/app` and composition stays in `src/app`.
+> Do **not** put non-route code under `src/app/`. Expo Router prefers `src/app` over root `app/` when both exist, so providers live in `src/providers/` and routes stay in root `app/`.
+
+### `src/theme/`
+
+Centralized MD3 design tokens (navy + teal brand):
+
+- `colors`, `spacing`, `radii`, `elevation`, `typography`, `icons`
+- `paperTheme` light/dark themes for React Native Paper
 
 ### `src/components/`
 
-Reusable presentational UI:
+Reusable presentational UI (design system kit):
 
 | Folder | Purpose |
 |--------|---------|
-| `common/` | Loading, empty, error, screen shell |
-| `forms/` | Shared form controls (RHF + Paper) |
-| `cards/` | Summary cards (e.g. balance) |
+| `buttons/` | `AppButton` variants |
+| `common/` | Screen, section header, loading/empty/error, skeletons |
+| `forms/` | `AppTextInput` + RHF `FormTextField` |
+| `cards/` | Balance + transaction cards |
 | `charts/` | Chart wrappers (future) |
 
 No feature-specific API calls here.

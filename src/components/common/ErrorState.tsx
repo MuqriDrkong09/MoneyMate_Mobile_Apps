@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
-import { Button, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 
-import { spacing } from '@/constants/spacing';
+import { AppButton } from '@/components/buttons';
+import { spacing } from '@/theme';
 
 interface ErrorStateProps {
   title?: string;
@@ -27,9 +28,7 @@ export function ErrorState({
         {message}
       </Text>
       {onRetry ? (
-        <Button mode="contained" onPress={onRetry} style={styles.action}>
-          {retryLabel}
-        </Button>
+        <AppButton label={retryLabel} variant="primary" onPress={onRetry} style={styles.action} />
       ) : null}
     </View>
   );
@@ -44,7 +43,6 @@ const styles = StyleSheet.create({
   },
   title: {
     textAlign: 'center',
-    fontWeight: '600',
   },
   message: {
     marginTop: spacing.sm,

@@ -1,10 +1,7 @@
-import { EmptyState } from '@/components/common';
+import { TransactionsScreenView } from '@/features/transactions';
+import { useAppStore } from '@/stores/appStore';
 
 export default function TransactionsScreen() {
-  return (
-    <EmptyState
-      title="No transactions yet"
-      description="Income and expense tracking will appear here."
-    />
-  );
+  const currency = useAppStore((state) => state.currency);
+  return <TransactionsScreenView currency={currency} />;
 }

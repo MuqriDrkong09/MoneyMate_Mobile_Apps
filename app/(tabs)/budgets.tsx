@@ -1,10 +1,7 @@
-import { EmptyState } from '@/components/common';
+import { BudgetsScreenView } from '@/features/budgets';
+import { useAppStore } from '@/stores/appStore';
 
 export default function BudgetsScreen() {
-  return (
-    <EmptyState
-      title="No budgets yet"
-      description="Monthly budgets and spending limits will appear here."
-    />
-  );
+  const currency = useAppStore((state) => state.currency);
+  return <BudgetsScreenView currency={currency} />;
 }

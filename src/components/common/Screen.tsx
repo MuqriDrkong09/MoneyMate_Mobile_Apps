@@ -1,33 +1,63 @@
 import { type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useTheme } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { spacing } from '@/constants/spacing';
+import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { spacing } from '@/theme';
 
 interface ScreenProps {
   children: ReactNode;
   scrollable?: boolean;
   style?: ViewStyle;
   contentStyle?: ViewStyle;
+  /** Extra bottom padding for tab bar / FAB clearance. */
+  bottomInset?: boolean;
 }
 
-export function Screen({ children, scrollable = false, style, contentStyle }: ScreenProps) {
+export function Screen({
+  children,
+  scrollable = false,
+  style,
+  contentStyle,
+  bottomInset = true,
+}: ScreenProps) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { horizontalGutter, contentMaxWidth, isCompact } = useResponsiveLayout();
+
+  const paddingBottom =
+    (bottomInset ? spacing.xxxl : spacing.lg) + (bottomInset ? 0 : insets.bottom);
+
+  const contentStyles = [
+    styles.content,
+    {
+      paddingHorizontal: horizontalGutter,
+      paddingTop: isCompact ? spacing.xl : spacing.xxl,
+      paddingBottom,
+      maxWidth: contentMaxWidth,
+      width: '100%' as const,
+      alignSelf: 'center' as const,
+    },
+    contentStyle,
+  ];
+
   const containerStyle = [styles.container, { backgroundColor: theme.colors.background }, style];
 
   if (scrollable) {
     return (
       <ScrollView
         style={containerStyle}
-        contentContainerStyle={[styles.content, contentStyle]}
+        contentContainerStyle={contentStyles}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         {children}
       </ScrollView>
     );
   }
 
-  return <View style={[containerStyle, styles.content, contentStyle]}>{children}</View>;
+  return <View style={[containerStyle, contentStyles]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -35,8 +65,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxl,
+    flexGrow: 1,
   },
 });

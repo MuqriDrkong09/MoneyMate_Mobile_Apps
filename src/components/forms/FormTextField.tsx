@@ -1,5 +1,6 @@
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
-import { HelperText, TextInput } from 'react-native-paper';
+
+import { AppTextInput } from '@/components/forms/AppTextInput';
 
 interface FormTextFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -25,29 +26,23 @@ export function FormTextField<T extends FieldValues>({
   accessibilityLabel,
 }: FormTextFieldProps<T>) {
   return (
-    <>
-      <Controller
-        control={control}
-        name={name}
-        render={({ field: { onChange, onBlur, value } }) => (
-          <TextInput
-            label={label}
-            mode="outlined"
-            value={value}
-            onBlur={onBlur}
-            onChangeText={onChange}
-            secureTextEntry={secureTextEntry}
-            autoCapitalize={autoCapitalize}
-            keyboardType={keyboardType}
-            textContentType={textContentType}
-            accessibilityLabel={accessibilityLabel ?? label}
-            error={Boolean(errorMessage)}
-          />
-        )}
-      />
-      <HelperText type="error" visible={Boolean(errorMessage)}>
-        {errorMessage ?? ' '}
-      </HelperText>
-    </>
+    <Controller
+      control={control}
+      name={name}
+      render={({ field: { onChange, onBlur, value } }) => (
+        <AppTextInput
+          label={label}
+          value={value}
+          onBlur={onBlur}
+          onChangeText={onChange}
+          secureTextEntry={secureTextEntry}
+          autoCapitalize={autoCapitalize}
+          keyboardType={keyboardType}
+          textContentType={textContentType}
+          accessibilityLabel={accessibilityLabel ?? label}
+          errorMessage={errorMessage}
+        />
+      )}
+    />
   );
 }

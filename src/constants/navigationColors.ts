@@ -1,18 +1,21 @@
 import { palette } from '@/theme/colors';
 
+/** Derived from brand palette for Expo Router tab/header chrome. */
 export const navigationColors = {
   light: {
     text: palette.textPrimaryLight,
-    background: palette.backgroundLight,
+    background: palette.surfaceLight,
     tint: palette.navy,
-    tabIconDefault: '#94A3B8',
+    tabIconDefault: palette.textSecondaryLight,
     tabIconSelected: palette.navy,
+    border: palette.outlineVariantLight,
   },
   dark: {
     text: palette.textPrimaryDark,
-    background: palette.backgroundDark,
+    background: palette.surfaceDark,
     tint: '#8BB4E0',
-    tabIconDefault: '#64748B',
+    tabIconDefault: palette.textSecondaryDark,
     tabIconSelected: '#8BB4E0',
+    border: palette.outlineVariantDark,
   },
 } as const;

@@ -1,2 +1,1 @@
-/** Settings feature public API. */
-export {};
+export { ProfileScreenView } from '@/features/settings/components/ProfileScreenView';

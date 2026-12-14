@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Link, Redirect, Tabs } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Redirect, Tabs } from 'expo-router';
+import { useTheme } from 'react-native-paper';
 
 import { LoadingState } from '@/components/common';
 import { AUTH_REDIRECT } from '@/constants/app';
@@ -8,10 +8,13 @@ import { navigationColors } from '@/constants/navigationColors';
 import { env } from '@/config/env';
 import { useAuth } from '@/features/auth';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { iconSizes, navIcons } from '@/theme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const theme = useTheme();
   const { isAuthenticated, isInitialized, isLoading } = useAuth();
+  const nav = navigationColors[colorScheme];
 
   if (!isInitialized || isLoading) {
     return <LoadingState />;
@@ -24,34 +27,32 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: navigationColors[colorScheme].tint,
         headerShown: true,
+        headerStyle: { backgroundColor: theme.colors.surface },
+        headerTintColor: theme.colors.onSurface,
+        headerShadowVisible: false,
+        tabBarActiveTintColor: nav.tint,
+        tabBarInactiveTintColor: nav.tabIconDefault,
+        tabBarStyle: {
+          backgroundColor: theme.colors.surface,
+          borderTopColor: nav.border,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="home-outline" color={String(color)} size={size} />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="About MoneyMate"
-                style={styles.headerButton}
-              >
-                {({ pressed }) => (
-                  <MaterialCommunityIcons
-                    name="information-outline"
-                    size={24}
-                    color={navigationColors[colorScheme].text}
-                    style={pressed ? styles.iconPressed : styles.icon}
-                  />
-                )}
-              </Pressable>
-            </Link>
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? navIcons.homeActive : navIcons.home}
+              color={String(color)}
+              size={iconSizes.lg}
+            />
           ),
         }}
       />
@@ -59,8 +60,12 @@ export default function TabLayout() {
         name="transactions"
         options={{
           title: 'Transactions',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="swap-horizontal" color={String(color)} size={size} />
+          tabBarIcon: ({ color }) => (
+            <MaterialCommunityIcons
+              name={navIcons.transactions}
+              color={String(color)}
+              size={iconSizes.lg}
+            />
           ),
         }}
       />
@@ -68,32 +73,41 @@ export default function TabLayout() {
         name="budgets"
         options={{
           title: 'Budgets',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="wallet-outline" color={String(color)} size={size} />
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? navIcons.budgetsActive : navIcons.budgets}
+              color={String(color)}
+              size={iconSizes.lg}
+            />
           ),
         }}
       />
       <Tabs.Screen
-        name="more"
+        name="analytics"
         options={{
-          title: 'More',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="dots-horizontal" color={String(color)} size={size} />
+          title: 'Analytics',
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? navIcons.analyticsActive : navIcons.analytics}
+              color={String(color)}
+              size={iconSizes.lg}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? navIcons.profileActive : navIcons.profile}
+              color={String(color)}
+              size={iconSizes.lg}
+            />
           ),
         }}
       />
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  headerButton: {
-    marginRight: 16,
-  },
-  icon: {
-    opacity: 1,
-  },
-  iconPressed: {
-    opacity: 0.5,
-  },
-});

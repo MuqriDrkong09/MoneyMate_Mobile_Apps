@@ -1,2 +1,1 @@
-/** Analytics feature public API. */
-export {};
+export { AnalyticsScreenView } from '@/features/analytics/components/AnalyticsScreenView';

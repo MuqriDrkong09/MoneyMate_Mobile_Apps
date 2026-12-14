@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 
-import { spacing } from '@/constants/spacing';
+import { spacing } from '@/theme';
 
 interface LoadingStateProps {
   message?: string;
