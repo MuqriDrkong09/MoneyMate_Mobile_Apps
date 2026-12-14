@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useAuthStore } from '@/src/features/auth/stores/authStore';
 import { darkTheme, lightTheme } from '@/src/theme/paperTheme';
 
 interface AppProvidersProps {
@@ -13,6 +14,7 @@ interface AppProvidersProps {
 
 export function AppProviders({ children }: AppProvidersProps) {
   const colorScheme = useColorScheme();
+  const initializeAuth = useAuthStore((state) => state.initialize);
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -30,6 +32,10 @@ export function AppProviders({ children }: AppProvidersProps) {
     () => (colorScheme === 'dark' ? darkTheme : lightTheme),
     [colorScheme],
   );
+
+  useEffect(() => {
+    void initializeAuth();
+  }, [initializeAuth]);
 
   return (
     <GestureHandlerRootView style={styles.root}>

@@ -1,13 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 import { Card, Text, useTheme } from 'react-native-paper';
 
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { formatCurrency } from '@/src/lib/currency';
 import { useAppStore } from '@/src/stores/appStore';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const currency = useAppStore((state) => state.currency);
+  const { user } = useAuth();
   const sampleBalance = 0;
+  const displayName =
+    (user?.user_metadata?.full_name as string | undefined) || user?.email || 'there';
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -15,7 +19,7 @@ export default function HomeScreen() {
         MoneyMate
       </Text>
       <Text variant="bodyLarge" style={[styles.subtitle, { color: theme.colors.onSurfaceVariant }]}>
-        Your personal finance companion
+        Welcome, {displayName}
       </Text>
 
       <Card style={styles.card} mode="elevated">
@@ -27,7 +31,7 @@ export default function HomeScreen() {
             {formatCurrency(sampleBalance, currency)}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Connect Supabase to sync your real accounts and transactions.
+            Your accounts and transactions will appear here after you add them.
           </Text>
         </Card.Content>
       </Card>

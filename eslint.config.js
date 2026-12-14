@@ -16,6 +16,7 @@ module.exports = [
       'dist/**',
       'web-build/**',
       'coverage/**',
+      'expo-env.d.ts',
       'babel.config.js',
       'jest.config.js',
       'eslint.config.js',

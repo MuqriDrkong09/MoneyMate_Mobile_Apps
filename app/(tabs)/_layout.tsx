@@ -1,12 +1,29 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Link, Tabs } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Link, Redirect, Tabs } from 'expo-router';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useTheme } from 'react-native-paper';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { env } from '@/src/lib/env';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const theme = useTheme();
+  const { isAuthenticated, isInitialized, isLoading } = useAuth();
+
+  if (!isInitialized || isLoading) {
+    return (
+      <View style={[styles.loading, { backgroundColor: theme.colors.background }]}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+      </View>
+    );
+  }
+
+  if (env.isSupabaseConfigured && !isAuthenticated) {
+    return <Redirect href="/(auth)/sign-in" />;
+  }
 
   return (
     <Tabs
@@ -74,6 +91,11 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerButton: {
     marginRight: 16,
   },
