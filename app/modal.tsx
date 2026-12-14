@@ -1,17 +1,22 @@
 import { StatusBar } from 'expo-status-bar';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Text, useTheme } from 'react-native-paper';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+export default function AboutModal() {
+  const theme = useTheme();
 
-export default function ModalScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Modal</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/modal.tsx" />
-
-      {/* Use a light status bar on iOS to account for the black space above the modal */}
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <Text variant="headlineSmall" style={styles.title}>
+        MoneyMate
+      </Text>
+      <Text
+        variant="bodyLarge"
+        style={[styles.description, { color: theme.colors.onSurfaceVariant }]}
+      >
+        A personal finance tracker for monitoring balances, budgets, and spending — built with Expo
+        and React Native.
+      </Text>
       <StatusBar style={Platform.OS === 'ios' ? 'light' : 'auto'} />
     </View>
   );
@@ -22,14 +27,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 24,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    marginBottom: 12,
+    fontWeight: '700',
   },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
+  description: {
+    textAlign: 'center',
   },
 });
