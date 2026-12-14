@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-import type { SupportedCurrency } from '@/src/lib/currency';
+import { DEFAULT_CURRENCY } from '@/constants/app';
+import type { SupportedCurrency } from '@/types/currency';
 
 interface AppState {
   currency: SupportedCurrency;
@@ -8,6 +9,6 @@ interface AppState {
 }
 
 export const useAppStore = create<AppState>((set) => ({
-  currency: 'MYR',
+  currency: DEFAULT_CURRENCY,
   setCurrency: (currency) => set({ currency }),
 }));

@@ -6,10 +6,10 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme as useSystemColorScheme } from 'react-native';
 
-import { useColorScheme as useAppColorScheme } from '@/components/useColorScheme';
-import { AppProviders } from '@/src/providers/AppProviders';
+import { AppProviders } from '@/app/providers';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -49,8 +49,8 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
-  const colorScheme = useAppColorScheme();
-  const systemScheme = useColorScheme();
+  const colorScheme = useColorScheme();
+  const systemScheme = useSystemColorScheme();
   const isDark = (colorScheme ?? systemScheme) === 'dark';
 
   return (

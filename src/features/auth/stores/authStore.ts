@@ -1,9 +1,10 @@
 import type { Session, User } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
-import { getSession, signOut as signOutRequest } from '@/src/features/auth/api/authApi';
-import { env } from '@/src/lib/env';
-import { supabase } from '@/src/lib/supabase';
+import { env } from '@/config/env';
+import { getSession, signOut as signOutRequest } from '@/features/auth/services/authService';
+import { supabase } from '@/services/supabase';
+import { getErrorMessage } from '@/utils/errors';
 
 let authListenerAttached = false;
 
@@ -64,13 +65,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         });
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to initialize auth.';
       set({
         session: null,
         user: null,
         isLoading: false,
         isInitialized: true,
-        errorMessage: message,
+        errorMessage: getErrorMessage(error, 'Failed to initialize auth.'),
       });
     }
   },
@@ -90,8 +90,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await signOutRequest();
       set({ session: null, user: null, isLoading: false });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to sign out.';
-      set({ isLoading: false, errorMessage: message });
+      set({
+        isLoading: false,
+        errorMessage: getErrorMessage(error, 'Failed to sign out.'),
+      });
       throw error;
     }
   },

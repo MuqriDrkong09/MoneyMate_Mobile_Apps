@@ -1,14 +1,18 @@
 import { StatusBar } from 'expo-status-bar';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
+
+import { Screen } from '@/components/common';
+import { APP_NAME } from '@/constants/app';
+import { spacing } from '@/constants/spacing';
 
 export default function AboutModal() {
   const theme = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <Screen contentStyle={styles.content}>
       <Text variant="headlineSmall" style={styles.title}>
-        MoneyMate
+        {APP_NAME}
       </Text>
       <Text
         variant="bodyLarge"
@@ -18,19 +22,18 @@ export default function AboutModal() {
         and React Native.
       </Text>
       <StatusBar style={Platform.OS === 'ios' ? 'light' : 'auto'} />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  content: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
   },
   title: {
-    marginBottom: 12,
+    marginBottom: spacing.md,
     fontWeight: '700',
   },
   description: {

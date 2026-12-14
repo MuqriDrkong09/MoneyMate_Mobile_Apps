@@ -1,6 +1,6 @@
 import { MD3DarkTheme, MD3LightTheme, type MD3Theme } from 'react-native-paper';
 
-import { palette } from '@/src/theme/colors';
+import { palette } from '@/theme/colors';
 
 export const lightTheme: MD3Theme = {
   ...MD3LightTheme,

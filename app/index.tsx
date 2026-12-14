@@ -1,37 +1,24 @@
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { useTheme } from 'react-native-paper';
 
-import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { env } from '@/src/lib/env';
+import { LoadingState } from '@/components/common';
+import { AUTH_REDIRECT } from '@/constants/app';
+import { useAuth } from '@/features/auth';
+import { env } from '@/config/env';
 
 export default function IndexScreen() {
-  const theme = useTheme();
   const { isAuthenticated, isInitialized, isLoading } = useAuth();
 
   if (!isInitialized || isLoading) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-      </View>
-    );
+    return <LoadingState message="Starting MoneyMate…" />;
   }
 
   if (!env.isSupabaseConfigured) {
-    return <Redirect href="/(tabs)" />;
+    return <Redirect href={AUTH_REDIRECT.signedIn} />;
   }
 
   if (isAuthenticated) {
-    return <Redirect href="/(tabs)" />;
+    return <Redirect href={AUTH_REDIRECT.signedIn} />;
   }
 
-  return <Redirect href="/(auth)/sign-in" />;
+  return <Redirect href={AUTH_REDIRECT.signedOut} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

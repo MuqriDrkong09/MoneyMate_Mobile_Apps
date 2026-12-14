@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/src/features/auth/stores/authStore';
+import { useAuthStore } from '@/features/auth/stores/authStore';
 
 export function useAuth() {
   const session = useAuthStore((state) => state.session);

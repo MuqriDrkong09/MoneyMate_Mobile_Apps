@@ -2,18 +2,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Redirect } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { Button, Snackbar, Text, useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { signInWithPassword } from '@/src/features/auth/api/authApi';
-import { AuthFormField } from '@/src/features/auth/components/AuthFormField';
-import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { FormTextField } from '@/components/forms';
+import { Screen } from '@/components/common';
+import { APP_NAME, AUTH_REDIRECT } from '@/constants/app';
+import { spacing } from '@/constants/spacing';
+import { env } from '@/config/env';
 import {
   credentialsSchema,
+  signInWithPassword,
+  useAuth,
   type CredentialsFormValues,
-} from '@/src/features/auth/schemas/credentialsSchema';
-import { env } from '@/src/lib/env';
+} from '@/features/auth';
+import { getErrorMessage } from '@/utils/errors';
 
 export default function SignInScreen() {
   const theme = useTheme();
@@ -34,7 +38,7 @@ export default function SignInScreen() {
   });
 
   if (isInitialized && isAuthenticated) {
-    return <Redirect href="/(tabs)" />;
+    return <Redirect href={AUTH_REDIRECT.signedIn} />;
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -49,8 +53,7 @@ export default function SignInScreen() {
     try {
       await signInWithPassword(values);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to sign in.';
-      setFormError(message);
+      setFormError(getErrorMessage(error, 'Unable to sign in.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -62,9 +65,9 @@ export default function SignInScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Screen scrollable contentStyle={styles.content}>
           <Text variant="headlineMedium" style={styles.title}>
-            MoneyMate
+            {APP_NAME}
           </Text>
           <Text
             variant="bodyLarge"
@@ -74,7 +77,7 @@ export default function SignInScreen() {
           </Text>
 
           <View style={styles.form}>
-            <AuthFormField
+            <FormTextField
               control={control}
               name="email"
               label="Email"
@@ -82,7 +85,7 @@ export default function SignInScreen() {
               textContentType="emailAddress"
               errorMessage={errors.email?.message}
             />
-            <AuthFormField
+            <FormTextField
               control={control}
               name="password"
               label="Password"
@@ -113,7 +116,7 @@ export default function SignInScreen() {
               </Link>
             </View>
           </View>
-        </ScrollView>
+        </Screen>
       </KeyboardAvoidingView>
 
       <Snackbar visible={Boolean(formError)} onDismiss={() => setFormError(null)} duration={4000}>
@@ -133,27 +136,25 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 32,
   },
   title: {
     fontWeight: '700',
   },
   subtitle: {
-    marginTop: 8,
-    marginBottom: 28,
+    marginTop: spacing.sm,
+    marginBottom: spacing.xxxl,
   },
   form: {
-    gap: 4,
+    gap: spacing.xs,
   },
   submit: {
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   footer: {
-    marginTop: 16,
+    marginTop: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: spacing.xs,
   },
 });

@@ -1,15 +1,14 @@
-export type { SupportedCurrency } from '@/src/lib/currency';
-export type { CredentialsFormValues } from '@/src/features/auth/schemas/credentialsSchema';
-export type { SignUpFormValues } from '@/src/features/auth/schemas/signUpSchema';
+export type { SupportedCurrency } from '@/types/currency';
 export type {
   Account,
   AccountType,
   Budget,
   Category,
   CategoryType,
+  Database,
   Profile,
   RecurringFrequency,
   RecurringTransaction,
   Transaction,
   TransactionType,
-} from '@/src/types/database';
+} from '@/types/database';

@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, List, Snackbar, Text, useTheme } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Button, List, Snackbar, Text } from 'react-native-paper';
 
-import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { env } from '@/src/lib/env';
-import { useAppStore } from '@/src/stores/appStore';
+import { Screen } from '@/components/common';
+import { spacing } from '@/constants/spacing';
+import { env } from '@/config/env';
+import { useAuth } from '@/features/auth';
+import { useAppStore } from '@/stores/appStore';
+import { getErrorMessage } from '@/utils/errors';
 
 export default function MoreScreen() {
-  const theme = useTheme();
   const currency = useAppStore((state) => state.currency);
   const { user, signOut, isAuthenticated } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -20,15 +22,14 @@ export default function MoreScreen() {
     try {
       await signOut();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to sign out.';
-      setErrorMessage(message);
+      setErrorMessage(getErrorMessage(error, 'Unable to sign out.'));
     } finally {
       setIsSigningOut(false);
     }
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <Screen contentStyle={styles.content}>
       <Text variant="headlineSmall" style={styles.title}>
         More
       </Text>
@@ -61,7 +62,9 @@ export default function MoreScreen() {
       {isAuthenticated ? (
         <Button
           mode="outlined"
-          onPress={handleSignOut}
+          onPress={() => {
+            void handleSignOut();
+          }}
           loading={isSigningOut}
           disabled={isSigningOut}
           style={styles.signOut}
@@ -78,22 +81,20 @@ export default function MoreScreen() {
       >
         {errorMessage}
       </Snackbar>
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 12,
-    paddingTop: 24,
+  content: {
+    paddingHorizontal: spacing.md,
   },
   title: {
-    paddingHorizontal: 8,
-    marginBottom: 8,
+    paddingHorizontal: spacing.sm,
+    marginBottom: spacing.sm,
   },
   signOut: {
-    marginHorizontal: 8,
-    marginTop: 8,
+    marginHorizontal: spacing.sm,
+    marginTop: spacing.sm,
   },
 });

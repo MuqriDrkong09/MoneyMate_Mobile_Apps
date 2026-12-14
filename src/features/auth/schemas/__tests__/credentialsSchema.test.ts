@@ -1,4 +1,4 @@
-import { credentialsSchema } from '@/src/features/auth/schemas/credentialsSchema';
+import { credentialsSchema } from '@/features/auth/schemas/credentialsSchema';
 
 describe('credentialsSchema', () => {
   it('accepts valid credentials', () => {

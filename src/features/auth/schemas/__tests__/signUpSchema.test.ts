@@ -1,4 +1,4 @@
-import { signUpSchema } from '@/src/features/auth/schemas/signUpSchema';
+import { signUpSchema } from '@/features/auth/schemas/signUpSchema';
 
 describe('signUpSchema', () => {
   it('accepts matching passwords', () => {
