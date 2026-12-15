@@ -129,6 +129,5 @@ export const categoryQueryKeys = {
     [...categoryQueryKeys.all, 'list', userId, type ?? 'all'] as const,
 };
 
-export const analyticsQueryKeys = {
-  all: ['analytics'] as const,
-};
+export { analyticsQueryKeys } from '@/features/analytics/services/analyticsService';
+

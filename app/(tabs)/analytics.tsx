@@ -1,13 +1,13 @@
 import { AnalyticsScreenView } from '@/features/analytics';
-import { useDashboard } from '@/features/dashboard';
+import { useAnalytics } from '@/features/analytics/hooks/useAnalytics';
 
 export default function AnalyticsScreen() {
-  const { data, currency, isLoading, isError, isRefetching, error, refetch } = useDashboard();
+  const { data, currency, isLoading, isError, isRefetching, error, refetch } = useAnalytics();
 
   return (
     <AnalyticsScreenView
       currency={currency}
-      summary={data}
+      report={data}
       isLoading={isLoading}
       isError={isError}
       isRefetching={isRefetching}

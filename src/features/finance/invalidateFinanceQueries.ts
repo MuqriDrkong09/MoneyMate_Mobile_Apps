@@ -1,11 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import { analyticsQueryKeys } from '@/features/analytics/services/analyticsService';
 import { budgetQueryKeys } from '@/features/budgets/services/budgetQueryKeys';
 import { dashboardQueryKeys } from '@/features/dashboard/services/dashboardService';
-import {
-  analyticsQueryKeys,
-  transactionQueryKeys,
-} from '@/features/transactions/services/transactionService';
+import { transactionQueryKeys } from '@/features/transactions/services/transactionService';
 
 export function invalidateFinanceQueries(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: transactionQueryKeys.all });

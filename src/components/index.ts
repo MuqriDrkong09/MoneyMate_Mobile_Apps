@@ -8,7 +8,14 @@ export {
   type TransactionCardProps,
   type TransactionType,
 } from '@/components/cards';
-export { IncomeExpenseChart } from '@/components/charts';
+export {
+  BudgetUtilizationChart,
+  ExpenseCategoryPieChart,
+  IncomeExpenseBarChart,
+  IncomeExpenseChart,
+  SpendingTrendLineChart,
+} from '@/components/charts';
+
 
 export {
   ConfirmDialog,
