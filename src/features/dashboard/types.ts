@@ -49,6 +49,7 @@ export interface FinanceTransactionRecord {
   type: Extract<TransactionType, 'income' | 'expense'>;
   amount: number;
   note: string | null;
+  categoryId: string | null;
   categoryName: string;
   categoryIcon: MaterialIconName | null;
   occurred_at: string;
@@ -56,9 +57,9 @@ export interface FinanceTransactionRecord {
 
 export interface FinanceBudgetRecord {
   id: string;
+  categoryId: string;
   categoryName: string;
   categoryIcon: MaterialIconName;
   amount: number;
   month: string;
-  spent: number;
 }

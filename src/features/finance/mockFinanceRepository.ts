@@ -1,3 +1,4 @@
+import type { CreateBudgetInput, MoneyBudget, UpdateBudgetInput } from '@/features/budgets/types';
 import type { FinanceCategory } from '@/features/categories/types';
 import type { FinanceBudgetRecord } from '@/features/dashboard/types';
 import type {
@@ -6,7 +7,7 @@ import type {
   UpdateTransactionInput,
 } from '@/features/transactions/types';
 import type { MaterialIconName } from '@/theme';
-import { localNoonIso, toMonthKey } from '@/utils/date';
+import { addMonths, localNoonIso, toMonthKey } from '@/utils/date';
 import { AppError } from '@/utils/errors';
 
 const MOCK_USER_ID = 'mock-user';
@@ -14,7 +15,7 @@ const MOCK_USER_ID = 'mock-user';
 let seeded = false;
 let categories: FinanceCategory[] = [];
 let transactions: MoneyTransaction[] = [];
-let budgets: FinanceBudgetRecord[] = [];
+let budgets: MoneyBudget[] = [];
 
 function createId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -266,28 +267,49 @@ function seedTransactions(now: Date): MoneyTransaction[] {
   });
 }
 
-function seedBudgets(now: Date): FinanceBudgetRecord[] {
+function yearFromMonthKey(monthKey: string): number {
+  return Number(monthKey.slice(0, 4));
+}
+
+function seedBudgets(now: Date): MoneyBudget[] {
   const monthKey = toMonthKey(now);
-  const defs = [
-    { id: 'bdg-groceries', categoryName: 'Groceries', amount: 600 },
-    { id: 'bdg-transport', categoryName: 'Transport', amount: 250 },
-    { id: 'bdg-housing', categoryName: 'Housing', amount: 1600 },
-    { id: 'bdg-shopping', categoryName: 'Shopping', amount: 300 },
-    { id: 'bdg-entertainment', categoryName: 'Entertainment', amount: 200 },
+  const previousMonthKey = toMonthKey(addMonths(now, -1));
+  const nowIso = now.toISOString();
+
+  const currentDefs = [
+    { id: 'bdg-groceries', categoryId: 'cat-groceries', amount: 600 },
+    { id: 'bdg-transport', categoryId: 'cat-transport', amount: 250 },
+    { id: 'bdg-housing', categoryId: 'cat-housing', amount: 1600 },
+    { id: 'bdg-shopping', categoryId: 'cat-shopping', amount: 300 },
+    { id: 'bdg-entertainment', categoryId: 'cat-entertainment', amount: 200 },
   ] as const;
 
-  return defs.map((def) => {
-    const category = categories.find((item) => item.name === def.categoryName);
-    return {
-      id: def.id,
-      categoryName: def.categoryName,
-      // Keep icons in sync with the categories seed (e.g. cart-outline, bus).
-      categoryIcon: category?.icon ?? ('wallet-outline' as MaterialIconName),
-      amount: def.amount,
-      month: monthKey,
-      spent: 0,
-    };
-  });
+  const previousDefs = [
+    { id: 'bdg-prev-groceries', categoryId: 'cat-groceries', amount: 550 },
+    { id: 'bdg-prev-food', categoryId: 'cat-food', amount: 500 },
+  ] as const;
+
+  const mapDefs = (
+    defs: ReadonlyArray<{ id: string; categoryId: string; amount: number }>,
+    month: string,
+  ): MoneyBudget[] =>
+    defs.map((def) => {
+      const category = resolveCategory(def.categoryId);
+      return {
+        id: def.id,
+        user_id: MOCK_USER_ID,
+        category_id: def.categoryId,
+        budget_amount: def.amount,
+        month,
+        year: yearFromMonthKey(month),
+        created_at: nowIso,
+        updated_at: nowIso,
+        category_name: category.name,
+        category_icon: category.icon,
+      };
+    });
+
+  return [...mapDefs(currentDefs, monthKey), ...mapDefs(previousDefs, previousMonthKey)];
 }
 
 export function ensureMockFinanceSeeded(now: Date = new Date()) {
@@ -318,9 +340,96 @@ export function getMockTransaction(id: string): MoneyTransaction | null {
   return transactions.find((tx) => tx.id === id) ?? null;
 }
 
-export function listMockBudgets(): FinanceBudgetRecord[] {
+export function listMockBudgets(monthKey?: string): MoneyBudget[] {
   ensureMockFinanceSeeded();
-  return [...budgets];
+  if (!monthKey) {
+    return [...budgets];
+  }
+  return budgets.filter((budget) => budget.month === monthKey);
+}
+
+export function getMockBudget(id: string): MoneyBudget | null {
+  ensureMockFinanceSeeded();
+  return budgets.find((budget) => budget.id === id) ?? null;
+}
+
+function assertUniqueBudget(categoryId: string, month: string, excludeId?: string) {
+  const duplicate = budgets.find(
+    (budget) =>
+      budget.category_id === categoryId && budget.month === month && budget.id !== excludeId,
+  );
+  if (duplicate) {
+    throw new AppError('A budget already exists for this category and month.', 'BUDGET_DUPLICATE');
+  }
+}
+
+export function createMockBudget(input: CreateBudgetInput): MoneyBudget {
+  ensureMockFinanceSeeded();
+  const category = resolveCategory(input.category_id);
+  if (category.type !== 'expense') {
+    throw new AppError(
+      'Budgets can only be assigned to expense categories.',
+      'BUDGET_CATEGORY_TYPE',
+    );
+  }
+  assertUniqueBudget(input.category_id, input.month);
+
+  const nowIso = new Date().toISOString();
+  const created: MoneyBudget = {
+    id: createId('bdg'),
+    user_id: MOCK_USER_ID,
+    category_id: input.category_id,
+    budget_amount: input.budget_amount,
+    month: input.month,
+    year: yearFromMonthKey(input.month),
+    created_at: nowIso,
+    updated_at: nowIso,
+    category_name: category.name,
+    category_icon: category.icon,
+  };
+
+  budgets = [created, ...budgets];
+  return created;
+}
+
+export function updateMockBudget(id: string, input: UpdateBudgetInput): MoneyBudget {
+  ensureMockFinanceSeeded();
+  const index = budgets.findIndex((budget) => budget.id === id);
+  if (index < 0) {
+    throw new AppError('Budget not found.', 'BUDGET_NOT_FOUND');
+  }
+
+  const category = resolveCategory(input.category_id);
+  if (category.type !== 'expense') {
+    throw new AppError(
+      'Budgets can only be assigned to expense categories.',
+      'BUDGET_CATEGORY_TYPE',
+    );
+  }
+  assertUniqueBudget(input.category_id, input.month, id);
+
+  const updated: MoneyBudget = {
+    ...budgets[index],
+    category_id: input.category_id,
+    budget_amount: input.budget_amount,
+    month: input.month,
+    year: yearFromMonthKey(input.month),
+    updated_at: new Date().toISOString(),
+    category_name: category.name,
+    category_icon: category.icon,
+  };
+
+  budgets = [...budgets.slice(0, index), updated, ...budgets.slice(index + 1)];
+  return updated;
+}
+
+export function deleteMockBudget(id: string): void {
+  ensureMockFinanceSeeded();
+  const next = budgets.filter((budget) => budget.id !== id);
+  if (next.length === budgets.length) {
+    throw new AppError('Budget not found.', 'BUDGET_NOT_FOUND');
+  }
+  budgets = next;
 }
 
 export function createMockTransaction(input: CreateTransactionInput): MoneyTransaction {
@@ -404,8 +513,20 @@ export function mapMoneyTransactionToFinanceRecord(tx: MoneyTransaction) {
     type: tx.type,
     amount: tx.amount,
     note: tx.title,
+    categoryId: tx.category_id,
     categoryName: tx.category_name,
     categoryIcon: tx.category_icon,
     occurred_at: toIsoFromDateOnly(tx.transaction_date),
+  };
+}
+
+export function mapMoneyBudgetToFinanceRecord(budget: MoneyBudget): FinanceBudgetRecord {
+  return {
+    id: budget.id,
+    categoryId: budget.category_id,
+    categoryName: budget.category_name,
+    categoryIcon: budget.category_icon,
+    amount: budget.budget_amount,
+    month: budget.month,
   };
 }

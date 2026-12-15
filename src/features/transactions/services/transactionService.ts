@@ -1,4 +1,6 @@
 import { env } from '@/config/env';
+import type { FinanceCategory } from '@/features/categories/types';
+import { FINANCE_MOCK_LATENCY_MS, USE_LIVE_FINANCE_DATA } from '@/features/finance/config';
 import {
   createMockTransaction,
   deleteMockTransaction,
@@ -7,16 +9,12 @@ import {
   listMockTransactions,
   updateMockTransaction,
 } from '@/features/finance/mockFinanceRepository';
-import type { FinanceCategory } from '@/features/categories/types';
 import type {
   CreateTransactionInput,
   MoneyTransaction,
   UpdateTransactionInput,
 } from '@/features/transactions/types';
 import { AppError, toAppError } from '@/utils/errors';
-
-const MOCK_LATENCY_MS = 280;
-const USE_LIVE_FINANCE_DATA = false;
 
 function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -31,7 +29,7 @@ export async function listTransactions(userId: string): Promise<MoneyTransaction
     if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
       return await getSupabaseTransactions(userId);
     }
-    await delay(MOCK_LATENCY_MS);
+    await delay(FINANCE_MOCK_LATENCY_MS);
     return listMockTransactions();
   } catch (error) {
     throw toAppError(error, 'Unable to load transactions.');
@@ -48,7 +46,7 @@ export async function getTransaction(userId: string, id: string): Promise<MoneyT
       }
       return found;
     }
-    await delay(MOCK_LATENCY_MS);
+    await delay(FINANCE_MOCK_LATENCY_MS);
     const found = getMockTransaction(id);
     if (!found) {
       throw new AppError('Transaction not found.', 'TRANSACTION_NOT_FOUND');
@@ -67,7 +65,7 @@ export async function createTransaction(
     if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
       throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
     }
-    await delay(MOCK_LATENCY_MS);
+    await delay(FINANCE_MOCK_LATENCY_MS);
     return createMockTransaction(input);
   } catch (error) {
     throw toAppError(error, 'Unable to create transaction.');
@@ -83,7 +81,7 @@ export async function updateTransaction(
     if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
       throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
     }
-    await delay(MOCK_LATENCY_MS);
+    await delay(FINANCE_MOCK_LATENCY_MS);
     return updateMockTransaction(id, input);
   } catch (error) {
     throw toAppError(error, 'Unable to update transaction.');
@@ -95,7 +93,7 @@ export async function deleteTransaction(_userId: string, id: string): Promise<vo
     if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
       throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
     }
-    await delay(MOCK_LATENCY_MS);
+    await delay(FINANCE_MOCK_LATENCY_MS);
     deleteMockTransaction(id);
   } catch (error) {
     throw toAppError(error, 'Unable to delete transaction.');

@@ -1,5 +1,6 @@
 import {
   __resetMockFinanceRepositoryForTests,
+  createMockBudget,
   createMockTransaction,
   deleteMockTransaction,
   listMockBudgets,
@@ -50,10 +51,21 @@ describe('mockFinanceRepository', () => {
     const budgets = listMockBudgets();
 
     for (const budget of budgets) {
-      const category = categories.find((item) => item.name === budget.categoryName);
+      const category = categories.find((item) => item.id === budget.category_id);
       expect(category).toBeDefined();
-      expect(budget.categoryIcon).toBe(category?.icon);
+      expect(budget.category_icon).toBe(category?.icon);
     }
   });
-});
 
+  it('prevents duplicate budgets for the same category and month', () => {
+    const month = listMockBudgets().find((budget) => budget.category_id === 'cat-groceries')?.month;
+    expect(month).toBeTruthy();
+    expect(() =>
+      createMockBudget({
+        category_id: 'cat-groceries',
+        budget_amount: 100,
+        month: month!,
+      }),
+    ).toThrow(/already exists/i);
+  });
+});

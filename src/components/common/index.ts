@@ -1,3 +1,4 @@
+export { ConfirmDialog } from '@/components/common/ConfirmDialog';
 export { EmptyState } from '@/components/common/EmptyState';
 export { ErrorState } from '@/components/common/ErrorState';
 export { LoadingState } from '@/components/common/LoadingState';

@@ -14,6 +14,7 @@ import {
   TransactionCard,
 } from '@/components';
 import { IncomeExpenseChart } from '@/components/charts/IncomeExpenseChart';
+import { deriveBudgetMetrics } from '@/features/budgets/utils/budgetProgress';
 import { DashboardGreeting } from '@/features/dashboard/components/DashboardGreeting';
 import { QuickActionsRow } from '@/features/dashboard/components/QuickActionsRow';
 import type { DashboardSummary } from '@/features/dashboard/types';
@@ -201,16 +202,22 @@ export function HomeScreenView({
           <SectionEmpty message="Create category budgets to track spending this month." />
         ) : (
           <View style={styles.list}>
-            {summary.budgets.slice(0, 4).map((budget) => (
-              <BudgetProgressCard
-                key={budget.id}
-                name={budget.name}
-                spent={budget.spent}
-                limit={budget.limit}
-                currency={currency}
-                onPress={() => router.push('/(tabs)/budgets')}
-              />
-            ))}
+            {summary.budgets.slice(0, 4).map((budget) => {
+              const metrics = deriveBudgetMetrics(budget.spent, budget.limit);
+              return (
+                <BudgetProgressCard
+                  key={budget.id}
+                  name={budget.name}
+                  spent={budget.spent}
+                  limit={budget.limit}
+                  remaining={metrics.remaining}
+                  utilizationPercent={metrics.utilizationPercent}
+                  status={metrics.status}
+                  currency={currency}
+                  onPress={() => router.push('/(tabs)/budgets')}
+                />
+              );
+            })}
           </View>
         )}
       </View>

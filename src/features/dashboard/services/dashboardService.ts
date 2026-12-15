@@ -2,9 +2,11 @@ import { DEFAULT_CURRENCY } from '@/constants/app';
 import { env } from '@/config/env';
 import type { DashboardSummary } from '@/features/dashboard/types';
 import { calculateDashboardSummary } from '@/features/dashboard/utils/calculateDashboard';
+import { FINANCE_MOCK_LATENCY_MS, USE_LIVE_FINANCE_DATA } from '@/features/finance/config';
 import {
   listMockBudgets,
   listMockTransactions,
+  mapMoneyBudgetToFinanceRecord,
   mapMoneyTransactionToFinanceRecord,
 } from '@/features/finance/mockFinanceRepository';
 import type { SupportedCurrency } from '@/types/currency';
@@ -17,15 +19,6 @@ export interface GetDashboardSummaryParams {
   currency?: SupportedCurrency;
 }
 
-const MOCK_LATENCY_MS = 350;
-
-/**
- * Prefer mock finance data until live rows are intentionally enabled.
- * Auth may already use Supabase; finance tables stay mock-backed for now.
- * Flip this flag after wiring `getSupabaseDashboardSummary`.
- */
-const USE_LIVE_FINANCE_DATA = false;
-
 function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -33,10 +26,10 @@ function delay(ms: number) {
 async function getMockDashboardSummary(
   params: GetDashboardSummaryParams,
 ): Promise<DashboardSummary> {
-  await delay(MOCK_LATENCY_MS);
+  await delay(FINANCE_MOCK_LATENCY_MS);
   const monthDate = params.monthKey ? parseMonthKey(params.monthKey) : new Date();
   const transactions = listMockTransactions().map(mapMoneyTransactionToFinanceRecord);
-  const budgets = listMockBudgets();
+  const budgets = listMockBudgets().map(mapMoneyBudgetToFinanceRecord);
 
   return calculateDashboardSummary({
     transactions,

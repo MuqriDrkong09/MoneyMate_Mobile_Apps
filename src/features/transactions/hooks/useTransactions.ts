@@ -2,9 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { useAuth } from '@/features/auth';
-import { dashboardQueryKeys } from '@/features/dashboard/services/dashboardService';
+import { invalidateFinanceQueries } from '@/features/finance/invalidateFinanceQueries';
 import {
-  analyticsQueryKeys,
   categoryQueryKeys,
   createTransaction,
   deleteTransaction,
@@ -21,12 +20,6 @@ import type {
   UpdateTransactionInput,
 } from '@/features/transactions/types';
 import { filterTransactions } from '@/features/transactions/utils/filterTransactions';
-
-function invalidateFinanceQueries(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: transactionQueryKeys.all });
-  void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all });
-  void queryClient.invalidateQueries({ queryKey: analyticsQueryKeys.all });
-}
 
 export function useTransactionsList() {
   const { user } = useAuth();

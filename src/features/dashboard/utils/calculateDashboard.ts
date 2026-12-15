@@ -110,7 +110,8 @@ function buildBudgetSummaries(
         if (tx.type !== 'expense') {
           return total;
         }
-        if (tx.categoryName !== budget.categoryName) {
+        // Match by category id only — names are not unique and must not drive spend.
+        if (tx.categoryId == null || tx.categoryId !== budget.categoryId) {
           return total;
         }
         if (!isWithinRange(tx.occurred_at, monthStart, monthEnd)) {
@@ -122,7 +123,7 @@ function buildBudgetSummaries(
       return {
         id: budget.id,
         name: budget.categoryName,
-        spent: budget.spent > 0 ? budget.spent : spent,
+        spent,
         limit: budget.amount,
         icon: budget.categoryIcon,
       };

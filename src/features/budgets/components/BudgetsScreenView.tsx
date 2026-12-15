@@ -1,121 +1,221 @@
+import { type Href, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { Card, ProgressBar, Text, useTheme } from 'react-native-paper';
+import { Chip, FAB, IconButton, Text, useTheme } from 'react-native-paper';
 
-import { EmptyState, Screen, SectionHeader, Skeleton } from '@/components';
-import { demoBudgets } from '@/features/budgets/data/demoBudgets';
-import { financeColors, radii, spacing } from '@/theme';
+import {
+  BudgetProgressCard,
+  EmptyState,
+  ErrorState,
+  Screen,
+  SectionHeader,
+  Skeleton,
+} from '@/components';
+import {
+  BUDGET_STATUS_LABELS,
+  type BudgetStatus,
+} from '@/features/budgets/config/budgetThresholds';
+import { useBudgetsForMonth } from '@/features/budgets/hooks/useBudgets';
+import { useBudgetFiltersStore } from '@/features/budgets/stores/budgetFiltersStore';
+import { radii, spacing, uiIcons } from '@/theme';
 import type { SupportedCurrency } from '@/types/currency';
-import { formatCurrency } from '@/utils/currency';
+import { formatMonthLabel, parseMonthKey } from '@/utils/date';
+import { getErrorMessage } from '@/utils/errors';
 
 interface BudgetsScreenViewProps {
   currency: SupportedCurrency;
-  isLoading?: boolean;
-  isEmpty?: boolean;
 }
 
-export function BudgetsScreenView({
-  currency,
-  isLoading = false,
-  isEmpty = false,
-}: BudgetsScreenViewProps) {
+export function BudgetsScreenView({ currency }: BudgetsScreenViewProps) {
   const theme = useTheme();
-  const finance = theme.dark ? financeColors.dark : financeColors.light;
+  const { budgets, monthKey, status, sort, isLoading, isError, error, isRefetching, refetch } =
+    useBudgetsForMonth();
 
-  if (isEmpty) {
+  const shiftMonth = useBudgetFiltersStore((state) => state.shiftMonth);
+  const setStatus = useBudgetFiltersStore((state) => state.setStatus);
+  const setSort = useBudgetFiltersStore((state) => state.setSort);
+  const resetFilters = useBudgetFiltersStore((state) => state.resetFilters);
+
+  if (isError && !isLoading) {
     return (
       <Screen>
-        <EmptyState
-          title="No budgets yet"
-          description="Create a budget to track spending by category."
-          actionLabel="Create budget"
-          onActionPress={() => undefined}
-          icon="wallet-outline"
+        <ErrorState
+          title="Couldn't load budgets"
+          message={getErrorMessage(error, 'Please try again.')}
+          onRetry={() => {
+            void refetch();
+          }}
         />
       </Screen>
     );
   }
 
   return (
-    <Screen scrollable>
-      <Text variant="headlineSmall" style={styles.title}>
-        Budgets
-      </Text>
-      <Text
-        variant="bodyMedium"
-        style={{ color: theme.colors.onSurfaceVariant, marginBottom: spacing.xl }}
+    <View style={styles.root}>
+      <Screen
+        scrollable
+        refreshing={isRefetching}
+        onRefresh={() => {
+          void refetch();
+        }}
+        contentStyle={styles.content}
       >
-        Stay on track with category limits this month.
-      </Text>
+        <Text variant="headlineSmall" style={styles.title}>
+          Budgets
+        </Text>
+        <Text
+          variant="bodyMedium"
+          style={{ color: theme.colors.onSurfaceVariant, marginBottom: spacing.md }}
+        >
+          Track monthly spending limits by category.
+        </Text>
 
-      <SectionHeader title="This month" />
+        <View style={styles.monthRow}>
+          <IconButton
+            icon="chevron-left"
+            onPress={() => shiftMonth(-1)}
+            accessibilityLabel="Previous month"
+          />
+          <Text variant="titleMedium" style={styles.monthLabel}>
+            {formatMonthLabel(parseMonthKey(monthKey))}
+          </Text>
+          <IconButton
+            icon="chevron-right"
+            onPress={() => shiftMonth(1)}
+            accessibilityLabel="Next month"
+          />
+        </View>
 
-      {isLoading ? (
-        <View style={styles.list}>
-          <Skeleton height={96} borderRadius={radii.lg} />
-          <Skeleton height={96} borderRadius={radii.lg} />
+        <View style={styles.chips}>
+          {(
+            [
+              { key: 'all', label: 'All' },
+              { key: 'normal', label: BUDGET_STATUS_LABELS.normal },
+              { key: 'approaching', label: BUDGET_STATUS_LABELS.approaching },
+              { key: 'critical', label: BUDGET_STATUS_LABELS.critical },
+              { key: 'over', label: BUDGET_STATUS_LABELS.over },
+            ] as const
+          ).map((item) => (
+            <Chip
+              key={item.key}
+              selected={status === item.key}
+              onPress={() => setStatus(item.key as 'all' | BudgetStatus)}
+              showSelectedOverlay
+              compact
+            >
+              {item.label}
+            </Chip>
+          ))}
         </View>
-      ) : (
-        <View style={styles.list}>
-          {demoBudgets.map((budget) => {
-            const progress = Math.min(budget.spent / budget.limit, 1);
-            const over = budget.spent > budget.limit;
-            return (
-              <Card
-                key={budget.id}
-                mode="elevated"
-                style={[styles.card, { backgroundColor: theme.colors.elevation.level1 }]}
-              >
-                <Card.Content>
-                  <View style={styles.cardHeader}>
-                    <Text variant="titleMedium">{budget.name}</Text>
-                    <Text
-                      variant="labelLarge"
-                      style={{ color: over ? finance.expense : theme.colors.onSurfaceVariant }}
-                    >
-                      {formatCurrency(budget.spent, currency)} /{' '}
-                      {formatCurrency(budget.limit, currency)}
-                    </Text>
-                  </View>
-                  <ProgressBar
-                    progress={progress}
-                    color={over ? finance.expense : theme.colors.secondary}
-                    style={styles.progress}
-                  />
-                  <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                    {over
-                      ? `Over by ${formatCurrency(budget.spent - budget.limit, currency)}`
-                      : `${formatCurrency(budget.limit - budget.spent, currency)} remaining`}
-                  </Text>
-                </Card.Content>
-              </Card>
-            );
-          })}
+
+        <View style={styles.chips}>
+          <Chip
+            selected={sort === 'name'}
+            onPress={() => setSort('name')}
+            showSelectedOverlay
+            compact
+          >
+            Name
+          </Chip>
+          <Chip
+            selected={sort === 'utilization'}
+            onPress={() => setSort('utilization')}
+            showSelectedOverlay
+            compact
+          >
+            Utilization
+          </Chip>
+          <Chip
+            selected={sort === 'remaining'}
+            onPress={() => setSort('remaining')}
+            showSelectedOverlay
+            compact
+          >
+            Remaining
+          </Chip>
+          <Chip compact onPress={resetFilters}>
+            Reset
+          </Chip>
         </View>
-      )}
-    </Screen>
+
+        <SectionHeader title={`${budgets.length} budget${budgets.length === 1 ? '' : 's'}`} />
+
+        {isLoading ? (
+          <View style={styles.list}>
+            <Skeleton height={96} borderRadius={radii.lg} />
+            <Skeleton height={96} borderRadius={radii.lg} />
+          </View>
+        ) : budgets.length === 0 ? (
+          <EmptyState
+            title="No budgets this month"
+            description="Create a category budget to track spending against a monthly limit."
+            actionLabel="Create budget"
+            onActionPress={() => router.push(`/budget/new?month=${monthKey}` as Href)}
+            icon="wallet-outline"
+          />
+        ) : (
+          <View style={styles.list}>
+            {budgets.map((item) => (
+              <BudgetProgressCard
+                key={item.budget.id}
+                name={item.budget.category_name}
+                spent={item.spent}
+                limit={item.budget.budget_amount}
+                remaining={item.remaining}
+                utilizationPercent={item.utilizationPercent}
+                status={item.status}
+                currency={currency}
+                onPress={() => router.push(`/budget/${item.budget.id}` as Href)}
+              />
+            ))}
+          </View>
+        )}
+      </Screen>
+
+      <FAB
+        icon={uiIcons.add}
+        label="Add"
+        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+        color={theme.colors.onPrimary}
+        onPress={() => router.push(`/budget/new?month=${monthKey}` as Href)}
+        accessibilityLabel="Create budget"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  content: {
+    paddingBottom: spacing.massive * 2,
+  },
   title: {
     marginBottom: spacing.sm,
+  },
+  monthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  monthLabel: {
+    minWidth: 160,
+    textAlign: 'center',
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
   },
   list: {
     gap: spacing.md,
   },
-  card: {
-    borderRadius: radii.lg,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  progress: {
-    height: 8,
+  fab: {
+    position: 'absolute',
+    right: spacing.lg,
+    bottom: spacing.xl,
     borderRadius: radii.full,
-    marginBottom: spacing.sm,
   },
 });

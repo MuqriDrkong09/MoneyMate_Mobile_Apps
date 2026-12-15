@@ -9,6 +9,7 @@ const transactions: FinanceTransactionRecord[] = [
     type: 'income',
     amount: 1000,
     note: 'Salary',
+    categoryId: 'cat-salary',
     categoryName: 'Salary',
     categoryIcon: 'briefcase-outline',
     occurred_at: new Date(2026, 11, 2, 12, 0, 0).toISOString(),
@@ -18,6 +19,7 @@ const transactions: FinanceTransactionRecord[] = [
     type: 'expense',
     amount: 250,
     note: 'Groceries',
+    categoryId: 'cat-groceries',
     categoryName: 'Groceries',
     categoryIcon: 'cart-outline',
     occurred_at: new Date(2026, 11, 5, 12, 0, 0).toISOString(),
@@ -27,8 +29,9 @@ const transactions: FinanceTransactionRecord[] = [
     type: 'expense',
     amount: 100,
     note: 'Fuel',
+    categoryId: 'cat-transport',
     categoryName: 'Transport',
-    categoryIcon: 'car',
+    categoryIcon: 'bus',
     occurred_at: new Date(2026, 11, 10, 12, 0, 0).toISOString(),
   },
   {
@@ -36,6 +39,7 @@ const transactions: FinanceTransactionRecord[] = [
     type: 'income',
     amount: 500,
     note: 'Old income',
+    categoryId: 'cat-salary',
     categoryName: 'Salary',
     categoryIcon: 'briefcase-outline',
     occurred_at: new Date(2026, 10, 10, 12, 0, 0).toISOString(),
@@ -45,6 +49,7 @@ const transactions: FinanceTransactionRecord[] = [
     type: 'expense',
     amount: 200,
     note: 'Old expense',
+    categoryId: 'cat-food',
     categoryName: 'Food',
     categoryIcon: 'food-outline',
     occurred_at: new Date(2026, 10, 12, 12, 0, 0).toISOString(),
@@ -54,11 +59,11 @@ const transactions: FinanceTransactionRecord[] = [
 const budgets: FinanceBudgetRecord[] = [
   {
     id: 'b1',
+    categoryId: 'cat-groceries',
     categoryName: 'Groceries',
-    categoryIcon: 'food',
+    categoryIcon: 'cart-outline',
     amount: 400,
     month: '2026-12',
-    spent: 0,
   },
 ];
 
@@ -91,6 +96,29 @@ describe('calculateDashboardSummary', () => {
     expect(summary.budgets[0].limit).toBe(400);
   });
 
+  it('ignores expenses without a categoryId even when names match', () => {
+    const summary = calculateDashboardSummary({
+      transactions: [
+        {
+          id: 'orphan',
+          type: 'expense',
+          amount: 999,
+          note: 'Uncategorized',
+          categoryId: null,
+          categoryName: 'Groceries',
+          categoryIcon: 'cart-outline',
+          occurred_at: new Date(2026, 11, 5, 12, 0, 0).toISOString(),
+        },
+      ],
+      budgets,
+      monthDate,
+      currency: 'MYR',
+      now: monthDate,
+    });
+
+    expect(summary.budgets[0].spent).toBe(0);
+  });
+
   it('returns recent transactions newest first', () => {
     const summary = calculateDashboardSummary({
       transactions,
@@ -111,6 +139,7 @@ describe('calculateDashboardSummary', () => {
           type: 'expense',
           amount: 400,
           note: 'Overspend',
+          categoryId: 'cat-shopping',
           categoryName: 'Shopping',
           categoryIcon: 'shopping-outline',
           occurred_at: new Date(2026, 11, 8, 12, 0, 0).toISOString(),
@@ -133,6 +162,7 @@ describe('calculateDashboardSummary', () => {
           type: 'income',
           amount: 400,
           note: 'Bonus',
+          categoryId: 'cat-salary',
           categoryName: 'Salary',
           categoryIcon: 'briefcase-outline',
           occurred_at: new Date(2026, 11, 8, 12, 0, 0).toISOString(),

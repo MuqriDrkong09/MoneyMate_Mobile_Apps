@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Dialog, Portal, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 
-import { AppButton, Screen } from '@/components';
+import { AppButton, ConfirmDialog, Screen } from '@/components';
 import type { MoneyTransaction } from '@/features/transactions/types';
 import { PAYMENT_METHODS } from '@/features/transactions/types';
 import { financeColors, radii, spacing } from '@/theme';
@@ -98,37 +98,19 @@ export function TransactionDetailsView({
         <AppButton label="Back" variant="text" onPress={onBack} accessibilityLabel="Go back" />
       ) : null}
 
-      <Portal>
-        <Dialog visible={confirmVisible} onDismiss={closeDialog}>
-          <Dialog.Title>Delete transaction?</Dialog.Title>
-          <Dialog.Content>
-            <Text variant="bodyMedium">
-              This will permanently remove “{transaction.title}”. Dashboard and analytics will
-              update.
-            </Text>
-            {deleteError ? (
-              <Text
-                variant="bodySmall"
-                style={{ color: theme.colors.error, marginTop: spacing.md }}
-              >
-                {deleteError}
-              </Text>
-            ) : null}
-          </Dialog.Content>
-          <Dialog.Actions>
-            <AppButton label="Cancel" variant="text" onPress={closeDialog} disabled={isDeleting} />
-            <AppButton
-              label="Delete"
-              variant="primary"
-              loading={isDeleting}
-              disabled={isDeleting}
-              onPress={() => {
-                void handleConfirmDelete();
-              }}
-            />
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
+      <ConfirmDialog
+        visible={confirmVisible}
+        title="Delete transaction?"
+        message={`This will permanently remove “${transaction.title}”. Dashboard and analytics will update.`}
+        errorMessage={deleteError}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        loading={isDeleting}
+        onDismiss={closeDialog}
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
+      />
     </Screen>
   );
 }
