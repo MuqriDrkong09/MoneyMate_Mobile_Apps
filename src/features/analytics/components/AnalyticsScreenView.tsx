@@ -3,8 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { Card, Chip, IconButton, Text, useTheme } from 'react-native-paper';
 
 import {
-  AppTextInput,
   BudgetUtilizationChart,
+  DatePickerField,
   EmptyState,
   ErrorState,
   ExpenseCategoryPieChart,
@@ -21,7 +21,7 @@ import { useAnalyticsFiltersStore } from '@/features/analytics/stores/analyticsF
 import { financeColors, radii, spacing, uiIcons } from '@/theme';
 import type { SupportedCurrency } from '@/types/currency';
 import { formatCurrency, formatSignedCurrency } from '@/utils/currency';
-import { formatRelativeDate } from '@/utils/date';
+import { formatRelativeDate, parseDateOnlyString } from '@/utils/date';
 import { getErrorMessage } from '@/utils/errors';
 
 interface AnalyticsScreenViewProps {
@@ -157,18 +157,18 @@ export function AnalyticsScreenView({
 
       {period === 'custom' ? (
         <View style={styles.dateRow}>
-          <AppTextInput
+          <DatePickerField
             label="From"
-            value={dateFrom ?? ''}
-            onChangeText={(value) => setDateFrom(value.trim() || null)}
-            placeholder="YYYY-MM-DD"
+            value={dateFrom}
+            onChange={setDateFrom}
+            maximumDate={dateTo ? parseDateOnlyString(dateTo) : undefined}
             style={styles.dateInput}
           />
-          <AppTextInput
+          <DatePickerField
             label="To"
-            value={dateTo ?? ''}
-            onChangeText={(value) => setDateTo(value.trim() || null)}
-            placeholder="YYYY-MM-DD"
+            value={dateTo}
+            onChange={setDateTo}
+            minimumDate={dateFrom ? parseDateOnlyString(dateFrom) : undefined}
             style={styles.dateInput}
           />
         </View>

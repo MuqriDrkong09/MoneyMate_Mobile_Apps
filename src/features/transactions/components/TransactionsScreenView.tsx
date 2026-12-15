@@ -4,6 +4,7 @@ import { Chip, FAB, Text, useTheme } from 'react-native-paper';
 
 import {
   AppTextInput,
+  DatePickerField,
   EmptyState,
   ErrorState,
   Screen,
@@ -15,7 +16,7 @@ import { useCategories, useTransactionsList } from '@/features/transactions/hook
 import { useTransactionFiltersStore } from '@/features/transactions/stores/transactionFiltersStore';
 import { radii, spacing, uiIcons } from '@/theme';
 import type { SupportedCurrency } from '@/types/currency';
-import { formatRelativeDate } from '@/utils/date';
+import { formatRelativeDate, parseDateOnlyString } from '@/utils/date';
 import { getErrorMessage } from '@/utils/errors';
 
 interface TransactionsScreenViewProps {
@@ -123,18 +124,20 @@ export function TransactionsScreenView({ currency }: TransactionsScreenViewProps
           Date range
         </Text>
         <View style={styles.dateRow}>
-          <AppTextInput
+          <DatePickerField
             label="From"
-            value={filters.dateFrom ?? ''}
-            onChangeText={(value) => setDateFrom(value.trim() || null)}
-            placeholder="YYYY-MM-DD"
+            value={filters.dateFrom}
+            onChange={setDateFrom}
+            clearable
+            maximumDate={filters.dateTo ? parseDateOnlyString(filters.dateTo) : undefined}
             style={styles.dateInput}
           />
-          <AppTextInput
+          <DatePickerField
             label="To"
-            value={filters.dateTo ?? ''}
-            onChangeText={(value) => setDateTo(value.trim() || null)}
-            placeholder="YYYY-MM-DD"
+            value={filters.dateTo}
+            onChange={setDateTo}
+            clearable
+            minimumDate={filters.dateFrom ? parseDateOnlyString(filters.dateFrom) : undefined}
             style={styles.dateInput}
           />
         </View>

@@ -85,6 +85,40 @@ export function formatMonthLabel(date: Date = new Date()): string {
   return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 }
 
+/** Calendar date as `YYYY-MM-DD` in local time. */
+export function toDateOnlyString(date: Date = new Date()): string {
+  const { year, month, day } = getLocalDateParts(date);
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Parse `YYYY-MM-DD` as local noon (stable across DST). */
+export function parseDateOnlyString(value: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    throw new Error(`Invalid date: ${value}`);
+  }
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0, 0);
+}
+
+/** Display label for a `YYYY-MM-DD` value. */
+export function formatDateOnlyLabel(value: string): string {
+  try {
+    return parseDateOnlyString(value).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  } catch {
+    return value;
+  }
+}
+
+export function shiftDateOnlyString(days: number, from: Date = new Date()): string {
+  const date = startOfDay(from);
+  date.setDate(date.getDate() + days);
+  return toDateOnlyString(date);
+}
+
 /** ISO timestamp at local noon for stable mock fixtures. */
 export function localNoonIso(daysFromToday: number, now: Date = new Date()): string {
   const date = startOfDay(now);

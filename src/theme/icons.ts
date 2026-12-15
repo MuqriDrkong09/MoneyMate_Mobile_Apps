@@ -33,5 +33,6 @@ export const uiIcons = {
   settings: 'cog-outline',
   signOut: 'logout',
   add: 'plus',
+  calendar: 'calendar',
   chevronRight: 'chevron-right',
 } as const satisfies Record<string, MaterialIconName>;

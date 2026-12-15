@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Chip, HelperText, SegmentedButtons, Text, useTheme } from 'react-native-paper';
 
 import { AppButton } from '@/components/buttons';
-import { FormTextField } from '@/components/forms';
+import { FormDatePickerField, FormTextField } from '@/components/forms';
 import { useCategories } from '@/features/transactions/hooks/useTransactions';
 import {
   toCreateTransactionInput,
@@ -19,18 +19,7 @@ import {
   type MoneyTransactionType,
 } from '@/features/transactions/types';
 import { spacing } from '@/theme';
-import { toMonthKey } from '@/utils/date';
-
-function todayDateOnly() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-function shiftDateOnly(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
+import { shiftDateOnlyString, toDateOnlyString } from '@/utils/date';
 
 function toFormValues(
   initial?: MoneyTransaction,
@@ -53,7 +42,7 @@ function toFormValues(
     amount: '',
     type: defaultType,
     category_id: '',
-    transaction_date: todayDateOnly(),
+    transaction_date: toDateOnlyString(),
     payment_method: 'cash',
     description: '',
   };
@@ -180,24 +169,24 @@ export function TransactionForm({
         {errors.category_id?.message ?? ' '}
       </HelperText>
 
-      <FormTextField
+      <FormDatePickerField
         control={control}
         name="transaction_date"
         label="Date"
         errorMessage={errors.transaction_date?.message}
-        helperText="Format YYYY-MM-DD"
-        placeholder={toMonthKey(new Date()) + '-01'}
       />
       <View style={styles.chips}>
         <Chip
           compact
-          onPress={() => setValue('transaction_date', todayDateOnly(), { shouldValidate: true })}
+          onPress={() => setValue('transaction_date', toDateOnlyString(), { shouldValidate: true })}
         >
           Today
         </Chip>
         <Chip
           compact
-          onPress={() => setValue('transaction_date', shiftDateOnly(-1), { shouldValidate: true })}
+          onPress={() =>
+            setValue('transaction_date', shiftDateOnlyString(-1), { shouldValidate: true })
+          }
         >
           Yesterday
         </Chip>

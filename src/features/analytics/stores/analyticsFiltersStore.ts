@@ -1,7 +1,14 @@
 import { create } from 'zustand';
 
 import type { AnalyticsFilters, AnalyticsPeriod } from '@/features/analytics/types';
-import { addMonths, parseMonthKey, toMonthKey } from '@/utils/date';
+import {
+  addMonths,
+  endOfMonth,
+  parseMonthKey,
+  startOfMonth,
+  toDateOnlyString,
+  toMonthKey,
+} from '@/utils/date';
 
 interface AnalyticsFiltersState extends AnalyticsFilters {
   setPeriod: (period: AnalyticsPeriod) => void;
@@ -24,9 +31,28 @@ const initialFilters: AnalyticsFilters = {
   dateTo: null,
 };
 
+function defaultCustomRange(monthKey: string) {
+  const monthDate = parseMonthKey(monthKey);
+  return {
+    dateFrom: toDateOnlyString(startOfMonth(monthDate)),
+    dateTo: toDateOnlyString(endOfMonth(monthDate)),
+  };
+}
+
 export const useAnalyticsFiltersStore = create<AnalyticsFiltersState>((set, get) => ({
   ...initialFilters,
-  setPeriod: (period) => set({ period }),
+  setPeriod: (period) => {
+    if (period === 'custom') {
+      const state = get();
+      const range =
+        state.dateFrom && state.dateTo
+          ? { dateFrom: state.dateFrom, dateTo: state.dateTo }
+          : defaultCustomRange(state.monthKey);
+      set({ period, ...range });
+      return;
+    }
+    set({ period });
+  },
   setMonthKey: (monthKey) => set({ monthKey }),
   shiftMonth: (delta) => {
     const current = parseMonthKey(get().monthKey);
