@@ -1,2 +1,1 @@
-/** Categories feature public API. */
-export {};
+export type { FinanceCategory } from '@/features/categories/types';

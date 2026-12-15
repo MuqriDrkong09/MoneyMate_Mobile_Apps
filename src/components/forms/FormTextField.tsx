@@ -7,11 +7,15 @@ interface FormTextFieldProps<T extends FieldValues> {
   name: FieldPath<T>;
   label: string;
   errorMessage?: string;
+  helperText?: string;
   secureTextEntry?: boolean;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   keyboardType?: 'default' | 'email-address' | 'numeric' | 'decimal-pad';
   textContentType?: 'emailAddress' | 'password' | 'name' | 'none';
   accessibilityLabel?: string;
+  placeholder?: string;
+  multiline?: boolean;
+  numberOfLines?: number;
 }
 
 export function FormTextField<T extends FieldValues>({
@@ -19,11 +23,15 @@ export function FormTextField<T extends FieldValues>({
   name,
   label,
   errorMessage,
+  helperText,
   secureTextEntry = false,
   autoCapitalize = 'none',
   keyboardType = 'default',
   textContentType = 'none',
   accessibilityLabel,
+  placeholder,
+  multiline = false,
+  numberOfLines,
 }: FormTextFieldProps<T>) {
   return (
     <Controller
@@ -32,7 +40,7 @@ export function FormTextField<T extends FieldValues>({
       render={({ field: { onChange, onBlur, value } }) => (
         <AppTextInput
           label={label}
-          value={value}
+          value={typeof value === 'string' ? value : value == null ? '' : String(value)}
           onBlur={onBlur}
           onChangeText={onChange}
           secureTextEntry={secureTextEntry}
@@ -41,6 +49,10 @@ export function FormTextField<T extends FieldValues>({
           textContentType={textContentType}
           accessibilityLabel={accessibilityLabel ?? label}
           errorMessage={errorMessage}
+          helperText={helperText}
+          placeholder={placeholder}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
         />
       )}
     />

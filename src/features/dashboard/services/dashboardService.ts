@@ -1,8 +1,12 @@
 import { DEFAULT_CURRENCY } from '@/constants/app';
 import { env } from '@/config/env';
-import { createMockFinanceData } from '@/features/dashboard/data/mockFinanceData';
 import type { DashboardSummary } from '@/features/dashboard/types';
 import { calculateDashboardSummary } from '@/features/dashboard/utils/calculateDashboard';
+import {
+  listMockBudgets,
+  listMockTransactions,
+  mapMoneyTransactionToFinanceRecord,
+} from '@/features/finance/mockFinanceRepository';
 import type { SupportedCurrency } from '@/types/currency';
 import { parseMonthKey } from '@/utils/date';
 import { AppError, toAppError } from '@/utils/errors';
@@ -31,7 +35,8 @@ async function getMockDashboardSummary(
 ): Promise<DashboardSummary> {
   await delay(MOCK_LATENCY_MS);
   const monthDate = params.monthKey ? parseMonthKey(params.monthKey) : new Date();
-  const { transactions, budgets } = createMockFinanceData(monthDate);
+  const transactions = listMockTransactions().map(mapMoneyTransactionToFinanceRecord);
+  const budgets = listMockBudgets();
 
   return calculateDashboardSummary({
     transactions,

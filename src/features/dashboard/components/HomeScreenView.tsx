@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
@@ -86,7 +86,9 @@ export function HomeScreenView({
           title="No financial data yet"
           description="Add your first income or expense to see your dashboard."
           actionLabel="Add expense"
-          onActionPress={() => router.push('/(tabs)/transactions')}
+          onActionPress={() =>
+            router.push({ pathname: '/transaction/new', params: { type: 'expense' } } as Href)
+          }
           icon={uiIcons.chart}
         />
       </Screen>
@@ -99,13 +101,15 @@ export function HomeScreenView({
       id: 'add-income',
       label: 'Add income',
       icon: uiIcons.income,
-      onPress: () => router.push('/(tabs)/transactions'),
+      onPress: () =>
+        router.push({ pathname: '/transaction/new', params: { type: 'income' } } as Href),
     },
     {
       id: 'add-expense',
       label: 'Add expense',
       icon: uiIcons.expense,
-      onPress: () => router.push('/(tabs)/transactions'),
+      onPress: () =>
+        router.push({ pathname: '/transaction/new', params: { type: 'expense' } } as Href),
     },
     {
       id: 'view-transactions',

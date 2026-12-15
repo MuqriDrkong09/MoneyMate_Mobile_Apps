@@ -147,4 +147,3 @@ describe('calculateDashboardSummary', () => {
     expect(summary.balanceTrendPercent).toBe(100);
   });
 });
-

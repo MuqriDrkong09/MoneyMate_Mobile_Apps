@@ -1,6 +1,7 @@
 export type AccountType = 'cash' | 'bank' | 'ewallet' | 'credit' | 'other';
 export type TransactionType = 'income' | 'expense' | 'transfer';
 export type CategoryType = 'income' | 'expense';
+export type PaymentMethod = 'cash' | 'card' | 'bank_transfer' | 'ewallet' | 'other';
 export type RecurringFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
 export interface Profile {
@@ -41,7 +42,10 @@ export interface Transaction {
   category_id: string | null;
   type: TransactionType;
   amount: number;
+  title: string | null;
+  description: string | null;
   note: string | null;
+  payment_method: PaymentMethod | null;
   occurred_at: string;
   created_at: string;
   updated_at: string;
@@ -108,8 +112,14 @@ export interface Database {
       };
       transactions: {
         Row: Transaction;
-        Insert: Omit<Transaction, 'id' | 'created_at' | 'updated_at'> & {
+        Insert: Omit<
+          Transaction,
+          'id' | 'created_at' | 'updated_at' | 'title' | 'description' | 'payment_method'
+        > & {
           id?: string;
+          title?: string | null;
+          description?: string | null;
+          payment_method?: PaymentMethod | null;
           created_at?: string;
           updated_at?: string;
         };
