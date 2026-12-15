@@ -1,12 +1,29 @@
 import { HomeScreenView } from '@/features/dashboard';
+import { useDashboard } from '@/features/dashboard/hooks/useDashboard';
 import { useAuth } from '@/features/auth';
-import { useAppStore } from '@/stores/appStore';
 
 export default function HomeScreen() {
-  const currency = useAppStore((state) => state.currency);
   const { user } = useAuth();
   const displayName =
-    (user?.user_metadata?.full_name as string | undefined) || user?.email || 'there';
+    (user?.user_metadata?.full_name as string | undefined) || user?.email?.split('@')[0] || 'there';
 
-  return <HomeScreenView displayName={displayName} currency={currency} />;
+  const { data, currency, isLoading, isError, isRefetching, error, refetch } = useDashboard();
+
+  return (
+    <HomeScreenView
+      displayName={displayName}
+      currency={currency}
+      summary={data}
+      isLoading={isLoading}
+      isError={isError}
+      isRefetching={isRefetching}
+      error={error}
+      onRefresh={() => {
+        void refetch();
+      }}
+      onRetry={() => {
+        void refetch();
+      }}
+    />
+  );
 }

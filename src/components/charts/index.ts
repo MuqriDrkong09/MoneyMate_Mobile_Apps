@@ -1,2 +1,1 @@
-/** Chart wrappers (Gifted Charts, etc.) will live here. */
-export {};
+export { IncomeExpenseChart } from '@/components/charts/IncomeExpenseChart';

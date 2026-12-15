@@ -1,4 +1,4 @@
-import { formatCurrency } from '@/utils/currency';
+import { formatCurrency, formatSignedCurrency } from '@/utils/currency';
 
 describe('formatCurrency', () => {
   it('formats MYR amounts with two decimal places', () => {
@@ -14,3 +14,16 @@ describe('formatCurrency', () => {
     expect(formatted).toContain('0.00');
   });
 });
+
+describe('formatSignedCurrency', () => {
+  it('prefixes positive amounts with +', () => {
+    const formatted = formatSignedCurrency(100, 'MYR');
+    expect(formatted.startsWith('+')).toBe(true);
+  });
+
+  it('prefixes negative amounts with -', () => {
+    const formatted = formatSignedCurrency(-100, 'MYR');
+    expect(formatted.startsWith('-')).toBe(true);
+  });
+});
+

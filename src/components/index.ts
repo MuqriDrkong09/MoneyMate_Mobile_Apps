@@ -1,10 +1,15 @@
 export { AppButton, type AppButtonSize, type AppButtonVariant } from '@/components/buttons';
 export {
   BalanceCard,
+  BudgetProgressCard,
+  SummaryMetricCard,
   TransactionCard,
+  type BudgetProgressCardProps,
   type TransactionCardProps,
   type TransactionType,
 } from '@/components/cards';
+export { IncomeExpenseChart } from '@/components/charts';
+
 export {
   EmptyState,
   ErrorState,

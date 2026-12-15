@@ -1,5 +1,5 @@
-import { type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { type ReactElement, type ReactNode } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,8 @@ interface ScreenProps {
   contentStyle?: ViewStyle;
   /** Extra bottom padding for tab bar / FAB clearance. */
   bottomInset?: boolean;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 export function Screen({
@@ -21,6 +23,8 @@ export function Screen({
   style,
   contentStyle,
   bottomInset = true,
+  refreshing = false,
+  onRefresh,
 }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -45,12 +49,22 @@ export function Screen({
   const containerStyle = [styles.container, { backgroundColor: theme.colors.background }, style];
 
   if (scrollable) {
+    const refreshControl: ReactElement | undefined = onRefresh ? (
+      <RefreshControl
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        tintColor={theme.colors.primary}
+        colors={[theme.colors.primary]}
+      />
+    ) : undefined;
+
     return (
       <ScrollView
         style={containerStyle}
         contentContainerStyle={contentStyles}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
       >
         {children}
       </ScrollView>
