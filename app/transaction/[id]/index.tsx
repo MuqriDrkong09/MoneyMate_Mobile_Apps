@@ -41,7 +41,10 @@ export default function TransactionDetailScreen() {
             if (!id) {
               throw new Error('Missing transaction id.');
             }
-            await deleteMutation.mutateAsync(id);
+            await deleteMutation.mutateAsync({
+              id,
+              expectedUpdatedAt: detailQuery.data?.updated_at,
+            });
             router.replace('/(tabs)/transactions');
           }}
         />

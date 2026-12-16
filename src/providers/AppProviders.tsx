@@ -5,8 +5,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import NetInfo from '@react-native-community/netinfo';
+
 import { createAppQueryClient } from '@/config/queryClient';
 import { useAuthDeepLink, useAuthStore } from '@/features/auth';
+import {
+  deliverMyNotifications,
+  registerPushToken,
+} from '@/features/notifications/services/notificationService';
+import { flushPendingMutations, refreshSyncStatus } from '@/features/offline/syncEngine';
 import { profileQueryKeys } from '@/features/profile';
 import { darkTheme, lightTheme } from '@/theme';
 
@@ -40,7 +47,42 @@ function AuthBootstrap({
     }
   }, [queryClient, userId]);
 
-  return children;
+  return (
+    <>
+      <FinanceSync userId={userId} />
+      {children}
+    </>
+  );
+}
+
+function FinanceSync({ userId }: { userId: string | null }) {
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+
+    const sync = () => {
+      void flushPendingMutations(userId).then(() => {
+        void deliverMyNotifications().catch((error: unknown) => {
+          console.warn('Unable to deliver notifications.', error);
+        });
+        void registerPushToken(userId);
+      });
+    };
+
+    sync();
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      if (state.isConnected === false) {
+        void refreshSyncStatus(userId);
+        return;
+      }
+      sync();
+    });
+
+    return () => unsubscribe();
+  }, [userId]);
+
+  return null;
 }
 
 export function AppProviders({ children }: AppProvidersProps) {

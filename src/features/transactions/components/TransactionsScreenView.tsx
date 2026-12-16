@@ -1,6 +1,6 @@
 import { type Href, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { Chip, FAB, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, FAB, Text, useTheme } from 'react-native-paper';
 
 import {
   AppTextInput,
@@ -12,6 +12,7 @@ import {
   SkeletonCard,
   TransactionCard,
 } from '@/components';
+import { SyncStatusBanner } from '@/features/offline/components/SyncStatusBanner';
 import { useCategories, useTransactionsList } from '@/features/transactions/hooks/useTransactions';
 import { useTransactionFiltersStore } from '@/features/transactions/stores/transactionFiltersStore';
 import { radii, spacing, uiIcons } from '@/theme';
@@ -66,6 +67,14 @@ export function TransactionsScreenView({ currency }: TransactionsScreenViewProps
         <Text variant="headlineSmall" style={styles.title}>
           Transactions
         </Text>
+        <SyncStatusBanner />
+        <Button
+          mode="text"
+          onPress={() => router.push('/recurring' as Href)}
+          style={styles.recurringLink}
+        >
+          Recurring transactions
+        </Button>
 
         <AppTextInput
           label="Search"
@@ -221,7 +230,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.massive * 2,
   },
   title: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  recurringLink: {
+    alignSelf: 'flex-start',
+    marginBottom: spacing.md,
   },
   sectionLabel: {
     marginBottom: spacing.sm,

@@ -12,7 +12,7 @@ import { getErrorMessage } from '@/utils/errors';
 export default function EditTransactionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const detailQuery = useTransactionDetail(id);
-  const updateMutation = useUpdateTransaction(id ?? '');
+  const updateMutation = useUpdateTransaction(id ?? '', detailQuery.data?.updated_at);
 
   return (
     <ProtectedRouteGate>

@@ -94,13 +94,14 @@ export function useCreateTransaction() {
   });
 }
 
-export function useUpdateTransaction(id: string) {
+export function useUpdateTransaction(id: string, expectedUpdatedAt?: string) {
   const { user } = useAuth();
   const userId = user?.id ?? 'guest';
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: UpdateTransactionInput) => updateTransaction(userId, id, input),
+    mutationFn: (input: UpdateTransactionInput) =>
+      updateTransaction(userId, id, input, expectedUpdatedAt),
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: transactionQueryKeys.list(userId) });
       const previous = queryClient.getQueryData<MoneyTransaction[]>(
@@ -145,8 +146,9 @@ export function useDeleteTransaction() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => deleteTransaction(userId, id),
-    onMutate: async (id) => {
+    mutationFn: (params: { id: string; expectedUpdatedAt?: string }) =>
+      deleteTransaction(userId, params.id, params.expectedUpdatedAt),
+    onMutate: async ({ id }) => {
       await queryClient.cancelQueries({ queryKey: transactionQueryKeys.list(userId) });
       const previous = queryClient.getQueryData<MoneyTransaction[]>(
         transactionQueryKeys.list(userId),

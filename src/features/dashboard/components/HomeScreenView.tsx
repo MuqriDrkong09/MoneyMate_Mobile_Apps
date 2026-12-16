@@ -16,6 +16,7 @@ import {
 import { IncomeExpenseChart } from '@/components/charts/IncomeExpenseChart';
 import { deriveBudgetMetrics } from '@/features/budgets/utils/budgetProgress';
 import { DashboardGreeting } from '@/features/dashboard/components/DashboardGreeting';
+import { SyncStatusBanner } from '@/features/offline/components/SyncStatusBanner';
 import { QuickActionsRow } from '@/features/dashboard/components/QuickActionsRow';
 import type { DashboardSummary } from '@/features/dashboard/types';
 import { useResponsiveLayout } from '@/hooks';
@@ -129,6 +130,7 @@ export function HomeScreenView({
   return (
     <Screen scrollable refreshing={isRefetching} onRefresh={onRefresh}>
       <DashboardGreeting displayName={displayName} subtitle={summary.monthLabel} />
+      <SyncStatusBanner />
 
       <BalanceCard
         balance={summary.totalBalance}

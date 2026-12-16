@@ -4,6 +4,7 @@ import { Avatar, List, Snackbar, Text, useTheme } from 'react-native-paper';
 
 import { AppButton, Screen } from '@/components';
 import { env } from '@/config/env';
+import { NotificationPreferencesCard } from '@/features/notifications/components/NotificationPreferencesCard';
 import { ChangePasswordForm } from '@/features/settings/components/ChangePasswordForm';
 import { radii, spacing, uiIcons } from '@/theme';
 import type { SupportedCurrency } from '@/types/currency';
@@ -61,6 +62,8 @@ export function ProfileScreenView({
           </Text>
         ) : null}
       </View>
+
+      {isAuthenticated ? <NotificationPreferencesCard /> : null}
 
       <List.Section>
         <List.Subheader>Preferences</List.Subheader>

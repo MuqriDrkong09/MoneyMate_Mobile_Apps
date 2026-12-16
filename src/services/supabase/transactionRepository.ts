@@ -93,9 +93,25 @@ export async function getTransaction(userId: string, id: string): Promise<MoneyT
   return mapTransaction(row);
 }
 
+async function findByClientId(userId: string, clientId: string): Promise<MoneyTransaction | null> {
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('client_id', clientId)
+    .maybeSingle();
+
+  if (error || !data?.id) {
+    return null;
+  }
+
+  return getTransaction(userId, data.id);
+}
+
 export async function createTransaction(
   userId: string,
   input: CreateTransactionInput,
+  clientId?: string,
 ): Promise<MoneyTransaction> {
   const accountId = await getDefaultAccountId(userId);
   const payload = {
@@ -107,11 +123,18 @@ export async function createTransaction(
     ...transactionText(input),
     payment_method: input.payment_method,
     occurred_at: dateOnlyToIso(input.transaction_date),
+    ...(clientId ? { client_id: clientId } : {}),
   };
 
   const { data, error } = await supabase.from('transactions').insert(payload).select('id').single();
 
   if (error) {
+    if (clientId && error.code === '23505') {
+      const existing = await findByClientId(userId, clientId);
+      if (existing) {
+        return existing;
+      }
+    }
     throw mapDatabaseError(error, 'Unable to create transaction.');
   }
 
@@ -122,7 +145,18 @@ export async function updateTransaction(
   userId: string,
   id: string,
   input: UpdateTransactionInput,
+  expectedUpdatedAt?: string,
 ): Promise<MoneyTransaction> {
+  if (expectedUpdatedAt) {
+    const current = await getTransaction(userId, id);
+    if (current.updated_at !== expectedUpdatedAt) {
+      throw new AppError(
+        'This transaction changed on the server. Review it before saving over it.',
+        'SYNC_CONFLICT',
+      );
+    }
+  }
+
   const payload = {
     category_id: input.category_id,
     type: input.type,
@@ -150,7 +184,29 @@ export async function updateTransaction(
   return getTransaction(userId, id);
 }
 
-export async function deleteTransaction(userId: string, id: string): Promise<void> {
+export async function deleteTransaction(
+  userId: string,
+  id: string,
+  expectedUpdatedAt?: string,
+): Promise<void> {
+  if (expectedUpdatedAt) {
+    const current = await getTransaction(userId, id).catch((error: unknown) => {
+      if (error instanceof AppError && error.code === 'TRANSACTION_NOT_FOUND') {
+        return null;
+      }
+      throw error;
+    });
+    if (!current) {
+      return;
+    }
+    if (current.updated_at !== expectedUpdatedAt) {
+      throw new AppError(
+        'This transaction changed on the server. Review it before deleting it.',
+        'SYNC_CONFLICT',
+      );
+    }
+  }
+
   const { data, error } = await supabase
     .from('transactions')
     .delete()

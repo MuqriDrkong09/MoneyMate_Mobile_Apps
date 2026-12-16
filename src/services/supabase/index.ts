@@ -9,7 +9,12 @@ export {
 } from '@/services/supabase/budgetRepository';
 export { listCategories } from '@/services/supabase/categoryRepository';
 export { getMyProfile, updateMyProfile } from '@/services/supabase/profileRepository';
-export { listRecurringTransactions } from '@/services/supabase/recurringTransactionRepository';
+export {
+  deleteRecurring,
+  listRecurring,
+  saveRecurring,
+  setRecurringActive,
+} from '@/services/supabase/recurringTransactionRepository';
 export {
   createTransaction,
   deleteTransaction,
