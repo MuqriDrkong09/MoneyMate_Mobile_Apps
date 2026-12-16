@@ -1,4 +1,7 @@
-import { calculateAnalyticsReport } from '@/features/analytics/utils/calculateAnalytics';
+import {
+  calculateAnalyticsReport,
+  resolveAnalyticsRange,
+} from '@/features/analytics/utils/calculateAnalytics';
 import type { MoneyBudget } from '@/features/budgets/types';
 import type { MoneyTransaction } from '@/features/transactions/types';
 
@@ -64,6 +67,54 @@ const budgets: MoneyBudget[] = [
     category_icon: 'cart-outline',
   },
 ];
+
+describe('resolveAnalyticsRange', () => {
+  it('uses the selected month and the previous month', () => {
+    const range = resolveAnalyticsRange({
+      period: 'month',
+      monthKey: '2026-12',
+      year: 2026,
+      dateFrom: null,
+      dateTo: null,
+    });
+
+    expect(range.start.getMonth()).toBe(11);
+    expect(range.start.getDate()).toBe(1);
+    expect(range.end.getDate()).toBe(31);
+    expect(range.previousStart.getMonth()).toBe(10);
+    expect(range.previousEnd.getMonth()).toBe(10);
+  });
+
+  it('uses a custom range and an equal previous window', () => {
+    const range = resolveAnalyticsRange({
+      period: 'custom',
+      monthKey: '2026-12',
+      year: 2026,
+      dateFrom: '2026-12-10',
+      dateTo: '2026-12-12',
+    });
+
+    expect(range.start.getDate()).toBe(10);
+    expect(range.end.getDate()).toBe(12);
+    expect(range.previousEnd.getDate()).toBe(9);
+    expect(range.previousStart.getDate()).toBe(7);
+  });
+
+  it('uses the calendar year', () => {
+    const range = resolveAnalyticsRange({
+      period: 'year',
+      monthKey: '2026-12',
+      year: 2026,
+      dateFrom: null,
+      dateTo: null,
+    });
+
+    expect(range.start.getFullYear()).toBe(2026);
+    expect(range.start.getMonth()).toBe(0);
+    expect(range.end.getMonth()).toBe(11);
+    expect(range.previousStart.getFullYear()).toBe(2025);
+  });
+});
 
 describe('calculateAnalyticsReport', () => {
   it('builds monthly income, expenses, and category breakdown from transactions', () => {

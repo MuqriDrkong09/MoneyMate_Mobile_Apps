@@ -59,4 +59,30 @@ describe('filterTransactions', () => {
     });
     expect(result.map((tx) => tx.id)).toEqual(['1', '2']);
   });
+
+  it('excludes other categories and dates outside the range', () => {
+    const result = filterTransactions(items, {
+      search: '',
+      type: 'all',
+      categoryId: 'cat-food',
+      dateFrom: '2026-12-12',
+      dateTo: '2026-12-12',
+      sort: 'newest',
+    });
+
+    expect(result.map((tx) => tx.id)).toEqual(['2']);
+  });
+
+  it('does not match a search that misses title, category, and description', () => {
+    const result = filterTransactions(items, {
+      search: 'rent',
+      type: 'all',
+      categoryId: 'all',
+      dateFrom: null,
+      dateTo: null,
+      sort: 'newest',
+    });
+
+    expect(result).toHaveLength(0);
+  });
 });

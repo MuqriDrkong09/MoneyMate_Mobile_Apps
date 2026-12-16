@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
@@ -19,7 +20,7 @@ export interface TransactionCardProps {
   onPress?: () => void;
 }
 
-export function TransactionCard({
+export const TransactionCard = memo(function TransactionCard({
   title,
   category,
   amount,
@@ -75,7 +76,7 @@ export function TransactionCard({
       </Text>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   row: {

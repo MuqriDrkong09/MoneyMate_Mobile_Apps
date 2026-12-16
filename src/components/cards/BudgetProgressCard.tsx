@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, ProgressBar, Text, useTheme } from 'react-native-paper';
 
@@ -24,7 +25,7 @@ export interface BudgetProgressCardProps {
   onPress?: () => void;
 }
 
-export function BudgetProgressCard({
+export const BudgetProgressCard = memo(function BudgetProgressCard({
   name,
   spent,
   limit,
@@ -91,7 +92,7 @@ export function BudgetProgressCard({
       </Card.Content>
     </Card>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {

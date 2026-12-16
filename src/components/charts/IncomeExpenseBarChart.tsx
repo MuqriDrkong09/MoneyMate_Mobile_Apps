@@ -69,7 +69,7 @@ export function IncomeExpenseBarChart({
             rulesColor={theme.colors.outlineVariant}
             xAxisColor={theme.colors.outlineVariant}
             yAxisColor={theme.colors.outlineVariant}
-            yAxisTextStyle={{ color: theme.colors.onSurfaceVariant, fontSize: 10 }}
+            yAxisTextStyle={{ ...styles.axisText, color: theme.colors.onSurfaceVariant }}
             noOfSections={4}
             maxValue={maxValue}
             height={180}
@@ -105,6 +105,9 @@ const styles = StyleSheet.create({
   chartWrap: {
     marginTop: spacing.lg,
     overflow: 'hidden',
+  },
+  axisText: {
+    fontSize: 10,
   },
   legend: {
     flexDirection: 'row',

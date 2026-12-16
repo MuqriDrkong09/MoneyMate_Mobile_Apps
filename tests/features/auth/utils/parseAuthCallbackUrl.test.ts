@@ -25,9 +25,7 @@ describe('parseAuthCallbackUrl', () => {
   });
 
   it('parses token_hash recovery links', () => {
-    const params = parseAuthCallbackUrl(
-      'moneymate://reset-password?token_hash=xyz&type=recovery',
-    );
+    const params = parseAuthCallbackUrl('moneymate://reset-password?token_hash=xyz&type=recovery');
     expect(params.tokenHash).toBe('xyz');
     expect(params.type).toBe('recovery');
   });

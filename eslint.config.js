@@ -20,6 +20,7 @@ module.exports = [
       'babel.config.js',
       'jest.config.js',
       'eslint.config.js',
+      'metro.config.js',
     ],
   },
   js.configs.recommended,

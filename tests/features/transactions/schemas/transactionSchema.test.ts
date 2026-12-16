@@ -23,6 +23,11 @@ describe('transactionFormSchema', () => {
     expect(transactionFormSchema.safeParse({ ...valid, amount: '-5' }).success).toBe(false);
   });
 
+  it('rejects an empty title and a missing category', () => {
+    expect(transactionFormSchema.safeParse({ ...valid, title: '   ' }).success).toBe(false);
+    expect(transactionFormSchema.safeParse({ ...valid, category_id: '' }).success).toBe(false);
+  });
+
   it('rejects invalid dates', () => {
     expect(
       transactionFormSchema.safeParse({ ...valid, transaction_date: '15/12/2026' }).success,

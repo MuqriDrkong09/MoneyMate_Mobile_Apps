@@ -38,7 +38,5 @@ export function parseAuthCallbackUrl(url: string): AuthCallbackParams {
 }
 
 export function isPasswordRecoveryCallback(params: AuthCallbackParams): boolean {
-  return (
-    params.type === 'recovery' && Boolean(params.accessToken) && Boolean(params.refreshToken)
-  );
+  return params.type === 'recovery' && Boolean(params.accessToken) && Boolean(params.refreshToken);
 }

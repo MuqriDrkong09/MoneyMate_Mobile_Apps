@@ -16,7 +16,6 @@ export {
   SpendingTrendLineChart,
 } from '@/components/charts';
 
-
 export {
   ConfirmDialog,
   EmptyState,

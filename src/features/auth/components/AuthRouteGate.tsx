@@ -14,10 +14,7 @@ interface GuestRouteGateProps {
   requirePasswordRecovery?: boolean;
 }
 
-export function GuestRouteGate({
-  children,
-  requirePasswordRecovery = false,
-}: GuestRouteGateProps) {
+export function GuestRouteGate({ children, requirePasswordRecovery = false }: GuestRouteGateProps) {
   const { isAuthenticated, isInitialized, isPasswordRecovery } = useAuth();
   const decision = resolveGuestRouteAccess({
     isInitialized,

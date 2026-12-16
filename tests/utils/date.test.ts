@@ -3,7 +3,9 @@ import {
   formatRelativeDate,
   isWithinRange,
   parseMonthKey,
+  shiftDateOnlyString,
   startOfMonth,
+  toDateOnlyString,
   toMonthKey,
 } from '@/utils/date';
 
@@ -35,6 +37,13 @@ describe('date utils', () => {
     const end = endOfMonth(new Date(2026, 11, 1));
     expect(isWithinRange('2026-12-01T08:00:00.000Z', start, end)).toBe(true);
     expect(isWithinRange('2026-11-30T12:00:00.000Z', start, end)).toBe(false);
+  });
+
+  it('shifts a calendar date without changing the time zone day', () => {
+    const from = new Date(2026, 11, 31, 22, 0, 0);
+    expect(toDateOnlyString(from)).toBe('2026-12-31');
+    expect(shiftDateOnlyString(1, from)).toBe('2027-01-01');
+    expect(shiftDateOnlyString(-1, from)).toBe('2026-12-30');
   });
 
   it('formats relative dates', () => {
