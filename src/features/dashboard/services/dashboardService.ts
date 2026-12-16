@@ -1,5 +1,4 @@
 import { DEFAULT_CURRENCY } from '@/constants/app';
-import { env } from '@/config/env';
 import type { DashboardSummary } from '@/features/dashboard/types';
 import { calculateDashboardSummary } from '@/features/dashboard/utils/calculateDashboard';
 import { FINANCE_MOCK_LATENCY_MS, USE_LIVE_FINANCE_DATA } from '@/features/finance/config';
@@ -9,9 +8,11 @@ import {
   mapMoneyBudgetToFinanceRecord,
   mapMoneyTransactionToFinanceRecord,
 } from '@/features/finance/mockFinanceRepository';
+import * as budgetRepository from '@/services/supabase/budgetRepository';
+import * as transactionRepository from '@/services/supabase/transactionRepository';
 import type { SupportedCurrency } from '@/types/currency';
 import { parseMonthKey } from '@/utils/date';
-import { AppError, toAppError } from '@/utils/errors';
+import { toAppError } from '@/utils/errors';
 
 export interface GetDashboardSummaryParams {
   userId: string;
@@ -23,44 +24,34 @@ function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function getMockDashboardSummary(
-  params: GetDashboardSummaryParams,
-): Promise<DashboardSummary> {
-  await delay(FINANCE_MOCK_LATENCY_MS);
-  const monthDate = params.monthKey ? parseMonthKey(params.monthKey) : new Date();
-  const transactions = listMockTransactions().map(mapMoneyTransactionToFinanceRecord);
-  const budgets = listMockBudgets().map(mapMoneyBudgetToFinanceRecord);
-
-  return calculateDashboardSummary({
-    transactions,
-    budgets,
-    monthDate,
-    currency: params.currency ?? DEFAULT_CURRENCY,
-  });
-}
-
-/**
- * Live Supabase path — replace the body with queries against
- * `transactions`, `categories`, and `budgets`, then pass rows through
- * `calculateDashboardSummary` so mock and live stay consistent.
- */
-async function getSupabaseDashboardSummary(
-  _params: GetDashboardSummaryParams,
-): Promise<DashboardSummary> {
-  throw new AppError(
-    'Live finance data is not enabled yet. Set USE_LIVE_FINANCE_DATA after connecting Supabase finance tables.',
-    'FINANCE_LIVE_DISABLED',
-  );
-}
-
 export async function getDashboardSummary(
   params: GetDashboardSummaryParams,
 ): Promise<DashboardSummary> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      return await getSupabaseDashboardSummary(params);
+    const monthDate = params.monthKey ? parseMonthKey(params.monthKey) : new Date();
+    const currency = params.currency ?? DEFAULT_CURRENCY;
+
+    if (USE_LIVE_FINANCE_DATA) {
+      const [transactions, budgets] = await Promise.all([
+        transactionRepository.listTransactions(params.userId),
+        budgetRepository.listBudgets(params.userId),
+      ]);
+
+      return calculateDashboardSummary({
+        transactions: transactions.map(mapMoneyTransactionToFinanceRecord),
+        budgets: budgets.map(mapMoneyBudgetToFinanceRecord),
+        monthDate,
+        currency,
+      });
     }
-    return await getMockDashboardSummary(params);
+
+    await delay(FINANCE_MOCK_LATENCY_MS);
+    return calculateDashboardSummary({
+      transactions: listMockTransactions().map(mapMoneyTransactionToFinanceRecord),
+      budgets: listMockBudgets().map(mapMoneyBudgetToFinanceRecord),
+      monthDate,
+      currency,
+    });
   } catch (error) {
     throw toAppError(error, 'Unable to load dashboard.');
   }

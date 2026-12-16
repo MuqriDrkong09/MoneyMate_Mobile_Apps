@@ -1,4 +1,3 @@
-import { env } from '@/config/env';
 import { budgetQueryKeys } from '@/features/budgets/services/budgetQueryKeys';
 import type {
   BudgetHistoryEntry,
@@ -20,6 +19,8 @@ import {
   listMockTransactions,
   updateMockBudget,
 } from '@/features/finance/mockFinanceRepository';
+import * as budgetRepository from '@/services/supabase/budgetRepository';
+import * as transactionRepository from '@/services/supabase/transactionRepository';
 import { AppError, toAppError } from '@/utils/errors';
 
 export { budgetQueryKeys };
@@ -28,10 +29,10 @@ function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function listBudgets(_userId: string, monthKey?: string): Promise<MoneyBudget[]> {
+export async function listBudgets(userId: string, monthKey?: string): Promise<MoneyBudget[]> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      return await budgetRepository.listBudgets(userId, monthKey);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     return listMockBudgets(monthKey);
@@ -40,10 +41,10 @@ export async function listBudgets(_userId: string, monthKey?: string): Promise<M
   }
 }
 
-export async function getBudget(_userId: string, id: string): Promise<MoneyBudget> {
+export async function getBudget(userId: string, id: string): Promise<MoneyBudget> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      return await budgetRepository.getBudget(userId, id);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     const found = getMockBudget(id);
@@ -56,13 +57,10 @@ export async function getBudget(_userId: string, id: string): Promise<MoneyBudge
   }
 }
 
-export async function createBudget(
-  _userId: string,
-  input: CreateBudgetInput,
-): Promise<MoneyBudget> {
+export async function createBudget(userId: string, input: CreateBudgetInput): Promise<MoneyBudget> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      return await budgetRepository.createBudget(userId, input);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     return createMockBudget(input);
@@ -72,13 +70,13 @@ export async function createBudget(
 }
 
 export async function updateBudget(
-  _userId: string,
+  userId: string,
   id: string,
   input: UpdateBudgetInput,
 ): Promise<MoneyBudget> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      return await budgetRepository.updateBudget(userId, id, input);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     return updateMockBudget(id, input);
@@ -87,10 +85,11 @@ export async function updateBudget(
   }
 }
 
-export async function deleteBudget(_userId: string, id: string): Promise<void> {
+export async function deleteBudget(userId: string, id: string): Promise<void> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      await budgetRepository.deleteBudget(userId, id);
+      return;
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     deleteMockBudget(id);
@@ -100,29 +99,35 @@ export async function deleteBudget(_userId: string, id: string): Promise<void> {
 }
 
 export async function listBudgetProgress(
-  _userId: string,
+  userId: string,
   monthKey: string,
 ): Promise<BudgetProgress[]> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      const [budgets, transactions] = await Promise.all([
+        budgetRepository.listBudgets(userId, monthKey),
+        transactionRepository.listTransactions(userId),
+      ]);
+      return computeBudgetProgressList(budgets, transactions);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
-    const budgets = listMockBudgets(monthKey);
-    const transactions = listMockTransactions();
-    return computeBudgetProgressList(budgets, transactions);
+    return computeBudgetProgressList(listMockBudgets(monthKey), listMockTransactions());
   } catch (error) {
     throw toAppError(error, 'Unable to load budget progress.');
   }
 }
 
 export async function getBudgetHistory(
-  _userId: string,
+  userId: string,
   categoryId: string,
 ): Promise<BudgetHistoryEntry[]> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      const [budgets, transactions] = await Promise.all([
+        budgetRepository.listBudgets(userId),
+        transactionRepository.listTransactions(userId),
+      ]);
+      return buildBudgetHistory({ budgets, transactions, categoryId });
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     return buildBudgetHistory({

@@ -1,4 +1,3 @@
-import { env } from '@/config/env';
 import type { FinanceCategory } from '@/features/categories/types';
 import { FINANCE_MOCK_LATENCY_MS, USE_LIVE_FINANCE_DATA } from '@/features/finance/config';
 import {
@@ -14,20 +13,18 @@ import type {
   MoneyTransaction,
   UpdateTransactionInput,
 } from '@/features/transactions/types';
+import * as categoryRepository from '@/services/supabase/categoryRepository';
+import * as transactionRepository from '@/services/supabase/transactionRepository';
 import { AppError, toAppError } from '@/utils/errors';
 
 function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function getSupabaseTransactions(_userId: string): Promise<MoneyTransaction[]> {
-  throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
-}
-
 export async function listTransactions(userId: string): Promise<MoneyTransaction[]> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      return await getSupabaseTransactions(userId);
+    if (USE_LIVE_FINANCE_DATA) {
+      return await transactionRepository.listTransactions(userId);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     return listMockTransactions();
@@ -38,13 +35,8 @@ export async function listTransactions(userId: string): Promise<MoneyTransaction
 
 export async function getTransaction(userId: string, id: string): Promise<MoneyTransaction> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      const items = await getSupabaseTransactions(userId);
-      const found = items.find((tx) => tx.id === id);
-      if (!found) {
-        throw new AppError('Transaction not found.', 'TRANSACTION_NOT_FOUND');
-      }
-      return found;
+    if (USE_LIVE_FINANCE_DATA) {
+      return await transactionRepository.getTransaction(userId, id);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     const found = getMockTransaction(id);
@@ -58,12 +50,12 @@ export async function getTransaction(userId: string, id: string): Promise<MoneyT
 }
 
 export async function createTransaction(
-  _userId: string,
+  userId: string,
   input: CreateTransactionInput,
 ): Promise<MoneyTransaction> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      return await transactionRepository.createTransaction(userId, input);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     return createMockTransaction(input);
@@ -73,13 +65,13 @@ export async function createTransaction(
 }
 
 export async function updateTransaction(
-  _userId: string,
+  userId: string,
   id: string,
   input: UpdateTransactionInput,
 ): Promise<MoneyTransaction> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      return await transactionRepository.updateTransaction(userId, id, input);
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     return updateMockTransaction(id, input);
@@ -88,10 +80,11 @@ export async function updateTransaction(
   }
 }
 
-export async function deleteTransaction(_userId: string, id: string): Promise<void> {
+export async function deleteTransaction(userId: string, id: string): Promise<void> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      await transactionRepository.deleteTransaction(userId, id);
+      return;
     }
     await delay(FINANCE_MOCK_LATENCY_MS);
     deleteMockTransaction(id);
@@ -101,12 +94,12 @@ export async function deleteTransaction(_userId: string, id: string): Promise<vo
 }
 
 export async function listCategories(
-  _userId: string,
+  userId: string,
   type?: 'income' | 'expense',
 ): Promise<FinanceCategory[]> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      return await categoryRepository.listCategories(userId, type);
     }
     await delay(120);
     return listMockCategories(type);
@@ -130,4 +123,3 @@ export const categoryQueryKeys = {
 };
 
 export { analyticsQueryKeys } from '@/features/analytics/services/analyticsService';
-

@@ -71,6 +71,7 @@ function seedCategories(nowIso: string): FinanceCategory[] {
     color: null,
     is_system: true,
     created_at: nowIso,
+    updated_at: nowIso,
   }));
 }
 

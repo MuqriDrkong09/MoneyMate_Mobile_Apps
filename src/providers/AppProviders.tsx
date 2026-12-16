@@ -7,19 +7,38 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createAppQueryClient } from '@/config/queryClient';
 import { useAuthDeepLink, useAuthStore } from '@/features/auth';
+import { profileQueryKeys } from '@/features/profile';
 import { darkTheme, lightTheme } from '@/theme';
 
 interface AppProvidersProps {
   children: ReactNode;
 }
 
-function AuthBootstrap({ children }: { children: ReactNode }) {
+function AuthBootstrap({
+  children,
+  queryClient,
+}: {
+  children: ReactNode;
+  queryClient: ReturnType<typeof createAppQueryClient>;
+}) {
   const initializeAuth = useAuthStore((state) => state.initialize);
+  const userId = useAuthStore((state) => state.user?.id ?? null);
   useAuthDeepLink();
 
   useEffect(() => {
     void initializeAuth();
   }, [initializeAuth]);
+
+  useEffect(() => {
+    if (!userId) {
+      queryClient.removeQueries({ queryKey: profileQueryKeys.all });
+      queryClient.removeQueries({ queryKey: ['transactions'] });
+      queryClient.removeQueries({ queryKey: ['budgets'] });
+      queryClient.removeQueries({ queryKey: ['dashboard'] });
+      queryClient.removeQueries({ queryKey: ['analytics'] });
+      queryClient.removeQueries({ queryKey: ['categories'] });
+    }
+  }, [queryClient, userId]);
 
   return children;
 }
@@ -38,7 +57,7 @@ export function AppProviders({ children }: AppProvidersProps) {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <PaperProvider theme={paperTheme}>
-            <AuthBootstrap>{children}</AuthBootstrap>
+            <AuthBootstrap queryClient={queryClient}>{children}</AuthBootstrap>
           </PaperProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

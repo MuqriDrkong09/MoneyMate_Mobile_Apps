@@ -33,6 +33,7 @@ export interface Category {
   color: string | null;
   is_system: boolean;
   created_at: string;
+  updated_at: string;
 }
 
 export interface Transaction {
@@ -103,10 +104,11 @@ export interface Database {
       };
       categories: {
         Row: Category;
-        Insert: Omit<Category, 'id' | 'created_at' | 'is_system'> & {
+        Insert: Omit<Category, 'id' | 'created_at' | 'updated_at' | 'is_system'> & {
           id?: string;
           is_system?: boolean;
           created_at?: string;
+          updated_at?: string;
         };
         Update: Partial<Omit<Category, 'id' | 'user_id'>>;
       };

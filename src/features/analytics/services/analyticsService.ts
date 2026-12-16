@@ -1,21 +1,26 @@
 import type { AnalyticsFilters, AnalyticsReport } from '@/features/analytics/types';
 import { calculateAnalyticsReport } from '@/features/analytics/utils/calculateAnalytics';
-import { env } from '@/config/env';
 import { FINANCE_MOCK_LATENCY_MS, USE_LIVE_FINANCE_DATA } from '@/features/finance/config';
 import { listMockBudgets, listMockTransactions } from '@/features/finance/mockFinanceRepository';
-import { AppError, toAppError } from '@/utils/errors';
+import * as budgetRepository from '@/services/supabase/budgetRepository';
+import * as transactionRepository from '@/services/supabase/transactionRepository';
+import { toAppError } from '@/utils/errors';
 
 function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export async function getAnalyticsReport(
-  _userId: string,
+  userId: string,
   filters: AnalyticsFilters,
 ): Promise<AnalyticsReport> {
   try {
-    if (USE_LIVE_FINANCE_DATA && env.isSupabaseConfigured) {
-      throw new AppError('Live finance data is not enabled yet.', 'FINANCE_LIVE_DISABLED');
+    if (USE_LIVE_FINANCE_DATA) {
+      const [transactions, budgets] = await Promise.all([
+        transactionRepository.listTransactions(userId),
+        budgetRepository.listBudgets(userId),
+      ]);
+      return calculateAnalyticsReport({ transactions, budgets, filters });
     }
 
     await delay(FINANCE_MOCK_LATENCY_MS);
