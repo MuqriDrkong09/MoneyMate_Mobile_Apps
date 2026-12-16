@@ -64,6 +64,44 @@ describe('security contract', () => {
     expect(sql).not.toMatch(/on public\.notification_outbox for insert/i);
   });
 
+  it('removes anonymous access to every table and client RPC', () => {
+    for (const table of [
+      'profiles',
+      'accounts',
+      'categories',
+      'transactions',
+      'budgets',
+      'recurring_transactions',
+      'notification_preferences',
+      'push_tokens',
+      'notification_outbox',
+    ]) {
+      expect(sql).toContain(`revoke all on public.${table} from anon`);
+    }
+
+    expect(sql).toMatch(
+      /revoke execute on function public\.generate_my_recurring_transactions\(\) from public, anon/,
+    );
+    expect(sql).toMatch(
+      /revoke execute on function public\.enqueue_my_finance_notifications\(\) from public, anon/,
+    );
+  });
+
+  it('protects the service-role edge function with a shared secret', () => {
+    const dispatcher = fs.readFileSync(
+      path.join(root, 'supabase', 'functions', 'dispatch-notifications', 'index.ts'),
+      'utf8',
+    );
+
+    expect(dispatcher).toContain("request.headers.get('x-dispatch-secret')");
+    expect(dispatcher).toContain("Deno.env.get('DISPATCH_SECRET')");
+    expect(dispatcher).toContain('status: 401');
+    // The secret must gate the handler before any database access.
+    expect(dispatcher.indexOf('isAuthorized(request)')).toBeLessThan(
+      dispatcher.indexOf("from('notification_outbox')"),
+    );
+  });
+
   it('keeps the service-role key out of the mobile source', () => {
     const files = [...readTree(path.join(root, 'src')), ...readTree(path.join(root, 'app'))];
     const offenders = files.filter((file) => {

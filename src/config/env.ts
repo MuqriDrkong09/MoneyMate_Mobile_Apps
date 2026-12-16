@@ -19,7 +19,7 @@ const envSchema = z.object({
   EXPO_PUBLIC_SUPABASE_URL: z.string().optional().default(''),
   EXPO_PUBLIC_SUPABASE_ANON_KEY: z.string().optional().default(''),
   EXPO_PUBLIC_APP_ENV: z
-    .enum(['development', 'staging', 'production'])
+    .enum(['development', 'preview', 'staging', 'production'])
     .optional()
     .default('development'),
 });

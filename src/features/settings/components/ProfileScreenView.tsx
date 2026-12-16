@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Avatar, List, Snackbar, Text, useTheme } from 'react-native-paper';
@@ -111,17 +112,27 @@ export function ProfileScreenView({
       <List.Section>
         <List.Subheader>About</List.Subheader>
         <List.Item
-          title="Environment"
-          description={env.appEnv}
-          left={(props) => <List.Icon {...props} icon={uiIcons.settings} />}
+          title="Version"
+          description={Constants.expoConfig?.version ?? '1.0.0'}
+          left={(props) => <List.Icon {...props} icon="information-outline" />}
           style={[styles.item, { backgroundColor: theme.colors.elevation.level1 }]}
         />
-        <List.Item
-          title="Supabase"
-          description={env.isSupabaseConfigured ? 'Configured' : 'Not configured'}
-          left={(props) => <List.Icon {...props} icon="cloud-outline" />}
-          style={[styles.item, { backgroundColor: theme.colors.elevation.level1 }]}
-        />
+        {env.appEnv !== 'production' ? (
+          <>
+            <List.Item
+              title="Environment"
+              description={env.appEnv}
+              left={(props) => <List.Icon {...props} icon={uiIcons.settings} />}
+              style={[styles.item, { backgroundColor: theme.colors.elevation.level1 }]}
+            />
+            <List.Item
+              title="Supabase"
+              description={env.isSupabaseConfigured ? 'Configured' : 'Not configured'}
+              left={(props) => <List.Icon {...props} icon="cloud-outline" />}
+              style={[styles.item, { backgroundColor: theme.colors.elevation.level1 }]}
+            />
+          </>
+        ) : null}
       </List.Section>
 
       {isAuthenticated ? (
