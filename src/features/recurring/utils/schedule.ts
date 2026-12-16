@@ -1,17 +1,31 @@
 import type { RecurringFrequency } from '@/types/database';
 
+/**
+ * Add whole months in UTC, clamping to the last day of the target month.
+ * Matches Postgres `interval '1 month'` (Jan 31 + 1 month = Feb 28, not Mar 3).
+ */
+function addMonthsClamped(date: Date, months: number): Date {
+  const next = new Date(date.getTime());
+  const day = next.getUTCDate();
+  // Move to the 1st first so setUTCMonth cannot overflow into the following month.
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+  next.setUTCDate(Math.min(day, lastDay));
+  return next;
+}
+
 /** Advance a UTC calendar date by one recurring interval. */
 export function addRecurringInterval(date: Date, frequency: RecurringFrequency): Date {
-  const next = new Date(date.getTime());
-  if (frequency === 'daily') {
-    next.setUTCDate(next.getUTCDate() + 1);
-  } else if (frequency === 'weekly') {
-    next.setUTCDate(next.getUTCDate() + 7);
-  } else if (frequency === 'monthly') {
-    next.setUTCMonth(next.getUTCMonth() + 1);
-  } else {
-    next.setUTCFullYear(next.getUTCFullYear() + 1);
+  if (frequency === 'monthly') {
+    return addMonthsClamped(date, 1);
   }
+  if (frequency === 'yearly') {
+    return addMonthsClamped(date, 12);
+  }
+
+  const next = new Date(date.getTime());
+  next.setUTCDate(next.getUTCDate() + (frequency === 'daily' ? 1 : 7));
   return next;
 }
 
