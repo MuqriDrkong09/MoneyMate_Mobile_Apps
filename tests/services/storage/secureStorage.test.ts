@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 
 import { authStorage } from '@/services/storage/secureStorage';
 
@@ -22,5 +23,8 @@ describe('authStorage', () => {
     await expect(authStorage.getItem('session')).resolves.toBe('token-value');
     await authStorage.removeItem('session');
     await expect(authStorage.getItem('session')).resolves.toBeNull();
+    expect(SecureStore.getItemAsync).not.toHaveBeenCalled();
+    expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
   });
 });

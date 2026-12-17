@@ -3,9 +3,12 @@ jest.mock('@/features/finance/config', () => ({
   FINANCE_MOCK_LATENCY_MS: 0,
 }));
 
+const mockListTransactionRows = jest.fn();
+const mockGetTransactionRow = jest.fn();
 const mockCreateTransactionRow = jest.fn();
 const mockUpdateTransactionRow = jest.fn();
 const mockDeleteTransactionRow = jest.fn();
+const mockListCategoryRows = jest.fn();
 
 jest.mock('@/features/offline/network', () => ({
   isDeviceOnline: jest.fn(async () => true),
@@ -16,14 +19,21 @@ jest.mock('@/services/supabase/transactionRepository', () => ({
   createTransaction: (...args: unknown[]) => mockCreateTransactionRow(...args),
   updateTransaction: (...args: unknown[]) => mockUpdateTransactionRow(...args),
   deleteTransaction: (...args: unknown[]) => mockDeleteTransactionRow(...args),
-  listTransactions: jest.fn(),
-  getTransaction: jest.fn(),
+  listTransactions: (...args: unknown[]) => mockListTransactionRows(...args),
+  getTransaction: (...args: unknown[]) => mockGetTransactionRow(...args),
+}));
+
+jest.mock('@/services/supabase/categoryRepository', () => ({
+  listCategories: (...args: unknown[]) => mockListCategoryRows(...args),
 }));
 
 import { mapDatabaseError } from '@/services/supabase/errors';
 import {
   createTransaction,
   deleteTransaction,
+  getTransaction,
+  listCategories,
+  listTransactions,
   updateTransaction,
 } from '@/features/transactions/services/transactionService';
 import { AppError } from '@/utils/errors';
@@ -40,9 +50,12 @@ const input = {
 
 describe('transaction service database errors', () => {
   beforeEach(() => {
+    mockListTransactionRows.mockReset();
+    mockGetTransactionRow.mockReset();
     mockCreateTransactionRow.mockReset();
     mockUpdateTransactionRow.mockReset();
     mockDeleteTransactionRow.mockReset();
+    mockListCategoryRows.mockReset();
   });
 
   it('preserves a permission error when creating a transaction', async () => {
@@ -71,12 +84,43 @@ describe('transaction service database errors', () => {
     });
   });
 
+  it('preserves a permission error when listing transactions', async () => {
+    mockListTransactionRows.mockRejectedValue(
+      mapDatabaseError(
+        { code: '42501', message: 'permission denied' },
+        'Unable to load transactions.',
+      ),
+    );
+
+    await expect(listTransactions('user-1')).rejects.toMatchObject({ code: 'DB_FORBIDDEN' });
+  });
+
+  it('preserves an expired session when loading one transaction', async () => {
+    mockGetTransactionRow.mockRejectedValue(
+      mapDatabaseError({ message: 'JWT expired' }, 'Unable to load transaction.'),
+    );
+
+    await expect(getTransaction('user-1', 'tx-1')).rejects.toMatchObject({
+      code: 'DB_UNAUTHORIZED',
+    });
+  });
+
   it('preserves a missing row when deleting a transaction', async () => {
     mockDeleteTransactionRow.mockRejectedValue(
       mapDatabaseError({ code: 'PGRST116', message: 'no rows' }, 'Unable to delete transaction.'),
     );
 
     await expect(deleteTransaction('user-1', 'missing')).rejects.toMatchObject({
+      code: 'DB_NOT_FOUND',
+    });
+  });
+
+  it('preserves a missing category list', async () => {
+    mockListCategoryRows.mockRejectedValue(
+      mapDatabaseError({ code: 'PGRST116', message: 'no rows' }, 'Unable to load categories.'),
+    );
+
+    await expect(listCategories('user-1', 'income')).rejects.toMatchObject({
       code: 'DB_NOT_FOUND',
     });
   });
