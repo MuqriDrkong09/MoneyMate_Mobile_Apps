@@ -22,8 +22,8 @@ import { spacing } from '@/theme';
 import { shiftDateOnlyString, toDateOnlyString } from '@/utils/date';
 
 function toFormValues(
-  initial?: MoneyTransaction,
-  defaultType: MoneyTransactionType = 'expense',
+  initial: MoneyTransaction | undefined,
+  defaultType: MoneyTransactionType,
 ): TransactionFormValues {
   if (initial) {
     return {
